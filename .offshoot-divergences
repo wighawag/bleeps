@@ -62,7 +62,7 @@ web/.env                                                   the melody indexer's 
 web/.env.localhost                                         the local chain's URL handed to the wallet, in the notation the app resolves
 web/package.json                                           Bleeps' name and the common library
 web/tsconfig.json                                          the e2e suite type-checked too, the generated include list repeated
-web/playwright.config.ts                                   workers capped locally: Bleeps reads the one node far harder than the demo
+web/playwright.config.ts                                   workers capped locally: Bleeps reads the one node far harder than the demo; the editor's on-chain renders run alone, after the rest
 web/src/web-config.json                                    the brand: Bleeps' name, description, URLs and identity links
 web/static/icon.svg                                        Bleeps' mark
 web/static/preview.png                                     Bleeps' social preview
