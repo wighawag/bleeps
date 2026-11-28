@@ -2,7 +2,8 @@ node_modules/
 *.local
 generated/
 build/
-subgraph.yaml
+# Anchored, so it does not also match the committed templates/subgraph.yaml.
+/subgraph.yaml
 abis/
 .vscode/*
 !.vscode/*.default
