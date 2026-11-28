@@ -219,9 +219,17 @@ export function decodeMelodyFromString(melodyString: string): MelodyInfo {
 // starting point shown when no link is loaded.
 // ----------------------------------------------------------------------------
 
-/** The share link the editor opens with. Change this one string to retune it. */
+/**
+ * The share link the editor opens with. Change this one string to retune it.
+ *
+ * At speed 16, not 24: the editor previews by rendering on chain, and at 24
+ * this tune needs 49.3M gas, at the edge of the 50M a standard node (and the dev
+ * node, which models it) allows a read, so the first thing a visitor saw was a
+ * failed render. At 16 it needs 33.1M. Keep a retuned default at 16 or under;
+ * see docs/adr/0002-melobleeps-tokenuri-gas.md.
+ */
 const DEFAULT_EDITOR_MELODY_STRING =
-	'Old_MacDonald_Had_A_Farm~24~qwJYKsCWCrAlgqtpW6rqV2q6ldqt1W6raVurGljqxpY6sKWGrClhqv1X6r9V+q/FfSvlXw==';
+	'Old_MacDonald_Had_A_Farm~16~qwJYKsCWCrAlgqtpW6rqV2q6ldqt1W6raVurGljqxpY6sKWGrClhqv1X6r9V+q/FfSvlXw==';
 
 const DEFAULT_EDITOR_MELODY = decodeMelodyFromString(
 	DEFAULT_EDITOR_MELODY_STRING,

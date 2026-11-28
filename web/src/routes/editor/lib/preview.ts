@@ -1,5 +1,5 @@
 import {readable, type Readable} from 'svelte/store';
-import type {PublicClient} from 'viem';
+import {BaseError, type PublicClient} from 'viem';
 import type {TypedDeployments} from '$lib/core/connection/types';
 import {encodeMelodyToChainData, type MelodyInfo} from '$lib/melodies/melody';
 import {parseTokenURI} from '$lib/bleeps/metadata';
@@ -16,7 +16,11 @@ import {melodyRenderer} from '$lib/melodies/deployment';
  * That render costs about 34M gas. It is a pure function so this is only ever an
  * `eth_call`, never a transaction, and `eth_call` is bound by the node's own gas
  * allowance rather than EIP-7825's 16,777,216 per-transaction cap. geth's default
- * is 50M, so it fits, but not by a wide margin: see
+ * is 50M, so it fits at speed 16, but not at every speed: the cost grows with
+ * the speed (the length of the audio) and with the notes, and a long melody
+ * goes past 50M (Old MacDonald at speed 24 needs 49.3M, the worst notes at
+ * speed 32 about 92M). Such a render fails on any node with geth's default,
+ * the dev node included on purpose, and says so through `previewProblem`. See
  * docs/adr/0002-melobleeps-tokenuri-gas.md. It is also why previews are
  * debounced rather than fired on every pointer move.
  */
@@ -27,6 +31,38 @@ export type PreviewState =
 	| {step: 'Failed'; message: string};
 
 const DEBOUNCE_MS = 400;
+
+/**
+ * The editor's message when the node refuses the render for its gas.
+ *
+ * A node reports an eth_call over its gas allowance as running out of gas
+ * (EDR: "Transaction ran out of gas"; geth: "out of gas", or "gas required
+ * exceeds allowance"). Shown raw, that reads like a broken app; the composer's
+ * way out is a lower speed, which shortens the audio and so the render.
+ */
+export const PREVIEW_TOO_LONG_MESSAGE =
+	'Too long to render on this node: at this speed the on-chain render needs more gas than the node allows for a read. Lower the speed (16 or under fits a standard node).';
+
+const OUT_OF_GAS = /out of gas|gas required exceeds allowance/i;
+
+/** What to show for a failed render. */
+export function previewProblem(error: unknown): string {
+	// The node's words sit at the bottom of viem's chain of causes (the RPC
+	// error's `details`), under a generic "Missing or invalid parameters".
+	const saysOutOfGas = (value: unknown) =>
+		value instanceof Error &&
+		[value.message, value instanceof BaseError ? value.details : ''].some(
+			(text) => OUT_OF_GAS.test(text ?? ''),
+		);
+	const outOfGas =
+		error instanceof BaseError
+			? error.walk(saysOutOfGas) !== null
+			: saysOutOfGas(error);
+	if (outOfGas) {
+		return PREVIEW_TOO_LONG_MESSAGE;
+	}
+	return error instanceof Error ? error.message : 'could not render';
+}
 
 export function createMelodyPreview(params: {
 	melody: Readable<MelodyInfo>;
@@ -80,11 +116,7 @@ export function createMelodyPreview(params: {
 					if (mine !== generation) {
 						return;
 					}
-					set({
-						step: 'Failed',
-						message:
-							error instanceof Error ? error.message : 'could not render',
-					});
+					set({step: 'Failed', message: previewProblem(error)});
 				}
 			}, DEBOUNCE_MS);
 		});
