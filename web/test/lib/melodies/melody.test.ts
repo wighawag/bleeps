@@ -170,11 +170,19 @@ describe('defaultMelody', () => {
 	it('decodes from its share link and round-trips', () => {
 		const tune = defaultMelody();
 		expect(encodeMelodyToString(tune)).toEqual(
-			'Old_MacDonald_Had_A_Farm~24~qwJYKsCWCrAlgqtpW6rqV2q6ldqt1W6raVurGljqxpY6sKWGrClhqv1X6r9V+q/FfSvlXw==',
+			'Old_MacDonald_Had_A_Farm~16~qwJYKsCWCrAlgqtpW6rqV2q6ldqt1W6raVurGljqxpY6sKWGrClhqv1X6r9V+q/FfSvlXw==',
 		);
 		expect(tune.name).toEqual('Old MacDonald Had A Farm');
-		expect(tune.speed).toEqual(24);
+		expect(tune.speed).toEqual(16);
 		expect(tune.slots).toHaveLength(SLOT_COUNT);
+	});
+
+	it('is at a speed whose on-chain preview fits a standard node', () => {
+		// The editor renders its preview on chain, and a render's gas grows with
+		// the speed: past 16 a melody can need more than the 50M a standard node
+		// allows a read (docs/adr/0002-melobleeps-tokenuri-gas.md), and the
+		// editor's first screen would be a failed render.
+		expect(defaultMelody().speed <= 16).toBe(true);
 	});
 
 	it('returns an independent copy each call', () => {

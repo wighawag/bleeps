@@ -38,6 +38,23 @@ What is not possible is calling `tokenURI` from inside a transaction, so no othe
 
 An `eth_call` at 34M gas is not free of risk: providers set their own allowance and some tiers are lower than geth's default. If a provider ever refuses it, the answer is to change provider or render client-side from the `data1`/`data2`/`speed` already in the events, not to redeploy.
 
+## Addendum (2026-11-28): the cost grows with the speed
+
+The 34M above is one melody at speed 16. The render's cost is roughly proportional to the speed (the length of the audio) and depends on the notes, so "34M" is not a bound. Measured on EDR with the cap lifted, `MeloBleepsTokenURI.tokenURI`:
+
+| melody | speed 8 | 12 | 16 | 20 | 24 | 32 |
+| --- | --- | --- | --- | --- | --- | --- |
+| the editor's starter tune (Old MacDonald) | 16.8M | 25.0M | 33.1M | 41.2M | 49.3M | 65.6M |
+| the costliest the editor can make (every step loud on instrument 7, top note) | | | 45.9M | | | about 92M |
+
+So past speed 16 a melody can need more than geth's default 50M, and then no standard node will render it, the dev node included (it models that default on purpose). This surfaced as F25 of the 2026-11 QA baseline: the editor opened on the starter tune at speed 24, at 49.3M, and its first preview failed with "Transaction ran out of gas".
+
+Decided (the user, 2026-11-28, option "a" of four): the editor opens at speed 16, and a render a node refuses for its gas tells the composer to lower the speed (`previewProblem` in `web/src/routes/editor/lib/preview.ts`). All six speeds stay offered; 24 and 32 render only on providers with a larger allowance. The dev node's cap is NOT raised, which would hide the production limit; nor are the speeds restricted to 16 or under. A client-side renderer remains the way to make every speed preview everywhere, and is a separate piece of work. Held by the contracts test "the editor's costliest melody at speed 16 renders within a node's allowance, and not at 32", the unit tests of `preview.ts` and `melody.ts`, and `web/e2e/tests/editor-preview.e2e.ts`.
+
+The same applies to a MINTED melody's `tokenURI`: one minted at speed 24 or 32 may be unreadable on a standard node. The contract is frozen, so that is recorded rather than fixed.
+
+A second consequence, also measured in that QA: EDR runs one call at a time, so while a render is in progress the dev node answers nothing else, `eth_chainId` included, for several seconds. A wallet that connects meanwhile can time out (the burner wallet through `@etherplay/connect`'s 5 s timeout: K4d-1, F24).
+
 ## What this is not
 
 An earlier version of this ADR concluded that MeloBleeps "has metadata that most consumers cannot read" and that mainnet deployment "has to deal with this first", and the test suite carried a deliberately inverted assertion pinning the renderer as broken, plus a second connection on the `prague` hardfork to work around it.

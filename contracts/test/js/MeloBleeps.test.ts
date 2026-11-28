@@ -378,6 +378,42 @@ describe('MeloBleeps rendering', function () {
 		).toEqual(preview);
 	});
 
+	it("the editor's costliest melody at speed 16 renders within a node's allowance, and not at 32", async function () {
+		const {env, MeloBleepsTokenURI} =
+			await nodeLikeCap.networkHelpers.loadFixture(
+				nodeLikeCapFixtures.deployAll,
+			);
+
+		// The editor previews over eth_call, and the render's gas grows with the
+		// speed and depends on the notes: every step loud on instrument 7 (the
+		// costliest of the editor's nine), at the top note, with a name of the
+		// maximum 32 characters, is the dearest melody the editor can make, at
+		// about 45.9M for speed 16. The editor opens at 16 or under and, past it,
+		// tells the composer to lower the speed when a node refuses (F25, see
+		// docs/adr/0002-melobleeps-tokenuri-gas.md). If speed 16 stops fitting,
+		// that advice and the editor's default are wrong.
+		const costliest = createData(
+			Array.from({length: 32}, () => ({vol: 7, note: 63, shape: 7})),
+		);
+		const name = 'x'.repeat(32);
+		const render = (speed: number) =>
+			env.read(MeloBleepsTokenURI, {
+				functionName: 'tokenURI',
+				args: [costliest.data1, costliest.data2, speed, name],
+			});
+
+		const uri = await render(16);
+		expect(parseWav(parseMetadata(uri).animation_url).audioFormat).toEqual(1);
+
+		let refused = false;
+		try {
+			await render(32);
+		} catch (error) {
+			refused = /out of gas/i.test(String(error));
+		}
+		expect(refused).toEqual(true);
+	});
+
 	it('the rendered length follows the speed', async function () {
 		const fixtures = await nodeLikeCap.networkHelpers.loadFixture(
 			nodeLikeCapFixtures.deployAll,
