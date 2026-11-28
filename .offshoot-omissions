@@ -101,36 +101,18 @@ contracts/remappings.txt
 contracts/deployments/sepolia
 
 # ---------------------------------------------------------------------------
-# THE TEMPLATE'S PENDING-OPERATION SURFACES, for two different reasons.
+# THE TEMPLATE'S PENDING-OPERATION UNIT TEST. It merges pending operations
+# over the greetings demo's `Message` shape, a demo this app does not carry. The
+# app-level machinery it covers (the operations ledger, the in-flight surfaces)
+# is inherited and still here.
 #
-# The unit test merges pending operations over the greetings demo's `Message`
-# shape, a demo this app does not carry. The app-level machinery it covers (the
-# operations ledger, the in-flight surfaces) is inherited and still here.
-#
-# The e2e's send is reachable here since K3c (it goes through `/contracts` on
-# every node), but it starts from the `connectedPage` fixture, and in this app
-# that fixture's dev-mode burner connect never completes: the app shows
-# "Connection Failed: Promise timed out after 5000ms" (@etherplay/connect's
-# timeout on the burner's getChainId / getAccounts), at burner 2 and at burner 0,
-# on 47dcdab7 before K4d as well as after (measured 2026-11-23, K4d). It is the
-# only suite that would use `connectedPage` here, so that connect is untested;
-# diagnose it, then take this suite back.
-web/e2e/tests/pending-operation.e2e.ts
+# Its e2e, `pending-operation.e2e.ts`, was omitted too until QA F24 (2026-11-28):
+# its `connectedPage` burner connect timed out here ("Promise timed out after
+# 5000ms"), because the burner forwarded `eth_chainId` to a dev node busy with
+# a heavy read. @etherkit/burner-wallet 0.2.4 answers it from memory, so the
+# suite is back, and with it `web/test/e2e-account-claims.test.ts` (its claim of
+# walletAccountIndex 2 is the one it polices).
 web/test/lib/view/pending-operations.test.ts
-
-# ---------------------------------------------------------------------------
-# THE EXECUTABLE COMMENT ABOUT WALLET-ACCOUNT CLAIMS, which has nothing to track
-# here. Upstream it reads every e2e file for `test.use({walletAccountIndex: N})`
-# and fails on a repeated or out-of-range claim; in this repo no suite in
-# `web/e2e/tests/` claims an index at all - only the fixtures that define the
-# option mention it - so there are no claims to police. It comes back with
-# `pending-operation.e2e.ts` above, the first suite here that would claim one.
-#
-# WORTH RE-DERIVING RATHER THAN TRUSTING, if this repo grows a second
-# transaction-sending suite: the failure it prevents is two suites racing one
-# nonce, which surfaces as an unrelated test failing on a transaction that never
-# appeared. Taking the file back is cheaper than diagnosing that.
-web/test/e2e-account-claims.test.ts
 
 # ---------------------------------------------------------------------------
 # AND ONE THAT IS A GAP RATHER THAN A REPLACEMENT, said plainly because a list
