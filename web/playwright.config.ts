@@ -36,6 +36,9 @@ env.PUBLIC_IMPERSONATE_ADDRESSES = '';
  *
  * Or use pnpm test:e2e which runs the script automatically.
  */
+/** The suites whose on-chain renders hold the node for seconds: see projects. */
+const HEAVY_RENDER_SUITES = '**/editor-preview.e2e.ts';
+
 export default defineConfig({
 	testDir: './e2e/tests',
 	testMatch: '**/*.e2e.ts',
@@ -129,6 +132,21 @@ export default defineConfig({
 		{
 			name: 'chromium',
 			use: {...devices['Desktop Chrome']},
+			testIgnore: HEAVY_RENDER_SUITES,
+		},
+		// THE EDITOR'S ON-CHAIN RENDERS RUN ALONE, after everything else. One
+		// render is tens of millions of gas of EVM work, and the hardhat node runs
+		// one call at a time: while it renders it answers nothing else, not even
+		// eth_chainId, for several seconds. Run beside the other suites, that made
+		// their wallet connects time out (@etherplay/connect gives the burner 5 s):
+		// account-panel and escape-hatch failed, and passed with the renders
+		// excluded. It is QA finding F24, reproduced by the suite meant to hold
+		// F25, see docs/adr/0002-melobleeps-tokenuri-gas.md.
+		{
+			name: 'chromium-heavy-renders',
+			use: {...devices['Desktop Chrome']},
+			testMatch: HEAVY_RENDER_SUITES,
+			dependencies: ['chromium'],
 		},
 		// Uncomment to add more browsers
 		// {
