@@ -138,10 +138,13 @@ export default defineConfig({
 		// render is tens of millions of gas of EVM work, and the hardhat node runs
 		// one call at a time: while it renders it answers nothing else, not even
 		// eth_chainId, for several seconds. Run beside the other suites, that made
-		// their wallet connects time out (@etherplay/connect gives the burner 5 s):
-		// account-panel and escape-hatch failed, and passed with the renders
-		// excluded. It is QA finding F24, reproduced by the suite meant to hold
-		// F25, see docs/adr/0002-melobleeps-tokenuri-gas.md.
+		// their wallet connects time out (@etherplay/connect gives a wallet 5 s).
+		// QA F24 removed that for the burner (@etherkit/burner-wallet 0.2.4
+		// answers eth_chainId from memory), but the e2e STALLING wallet still
+		// forwards it to the node, as a real extension does: with the renders
+		// alongside, account-panel and escape-hatch (both on the stalling wallet)
+		// failed on "Your wallet is not responding" (2026-11-28), so the renders
+		// still run alone. See docs/adr/0002-melobleeps-tokenuri-gas.md (F25).
 		{
 			name: 'chromium-heavy-renders',
 			use: {...devices['Desktop Chrome']},
