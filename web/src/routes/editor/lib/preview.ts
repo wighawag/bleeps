@@ -18,8 +18,8 @@ import {melodyRenderer} from '$lib/melodies/deployment';
  * allowance rather than EIP-7825's 16,777,216 per-transaction cap. geth's default
  * is 50M, so it fits at speed 16, but not at every speed: the cost grows with
  * the speed (the length of the audio) and with the notes, and a long melody
- * goes past 50M (Old MacDonald at speed 24 needs 49.3M, the worst notes at
- * speed 32 about 92M). Such a render fails on any node with geth's default,
+ * reaches or passes 50M (Old MacDonald at speed 24 is estimated at 49.3M and
+ * fails on the dev node's 50M; the worst notes at speed 32 need about 92M). Such a render fails on any node with geth's default,
  * the dev node included on purpose, and says so through `previewProblem`. See
  * docs/adr/0002-melobleeps-tokenuri-gas.md. It is also why previews are
  * debounced rather than fired on every pointer move.
@@ -48,12 +48,19 @@ const OUT_OF_GAS = /out of gas|gas required exceeds allowance/i;
 /** What to show for a failed render. */
 export function previewProblem(error: unknown): string {
 	// The node's words sit at the bottom of viem's chain of causes (the RPC
-	// error's `details`), under a generic "Missing or invalid parameters".
-	const saysOutOfGas = (value: unknown) =>
-		value instanceof Error &&
-		[value.message, value instanceof BaseError ? value.details : ''].some(
-			(text) => OUT_OF_GAS.test(text ?? ''),
-		);
+	// error's `details`), under a generic "Missing or invalid parameters". Only
+	// a viem error's `shortMessage` and `details` are read, never its `message`:
+	// that one lists the call's arguments, the melody's NAME among them, and a
+	// melody called "out of gas" must not turn a network error into this.
+	const saysOutOfGas = (value: unknown) => {
+		const texts =
+			value instanceof BaseError
+				? [value.shortMessage, value.details]
+				: value instanceof Error
+					? [value.message]
+					: [];
+		return texts.some((text) => OUT_OF_GAS.test(text ?? ''));
+	};
 	const outOfGas =
 		error instanceof BaseError
 			? error.walk(saysOutOfGas) !== null

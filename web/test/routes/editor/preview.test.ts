@@ -1,6 +1,13 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {get, writable} from 'svelte/store';
-import {BaseError, InvalidParamsRpcError, type PublicClient} from 'viem';
+import {
+	BaseError,
+	ContractFunctionExecutionError,
+	HttpRequestError,
+	InvalidParamsRpcError,
+	RpcRequestError,
+	type PublicClient,
+} from 'viem';
 import {
 	createMelodyPreview,
 	previewProblem,
@@ -22,6 +29,22 @@ function viemOutOfGas(nodeSays: string): BaseError {
 		cause: rpc,
 	});
 }
+
+const ZERO_WORD = `0x${'00'.repeat(32)}` as const;
+const TOKEN_URI_ABI = [
+	{
+		type: 'function',
+		name: 'tokenURI',
+		stateMutability: 'pure',
+		inputs: [
+			{name: 'data1', type: 'bytes32'},
+			{name: 'data2', type: 'bytes32'},
+			{name: 'speed', type: 'uint8'},
+			{name: 'name', type: 'string'},
+		],
+		outputs: [{name: '', type: 'string'}],
+	},
+] as const;
 
 describe('previewProblem', () => {
 	it('explains an out-of-gas render from the dev node (EDR)', () => {
@@ -47,6 +70,39 @@ describe('previewProblem', () => {
 
 	it('tells the composer what to do', () => {
 		expect(PREVIEW_TOO_LONG_MESSAGE).toMatch(/lower the speed/i);
+	});
+
+	it('explains the chain readContract really throws', () => {
+		const rpc = new InvalidParamsRpcError(
+			new RpcRequestError({
+				body: {method: 'eth_call'},
+				error: {code: -32602, message: 'Transaction ran out of gas'},
+				url: 'http://127.0.0.1:8545',
+			}),
+		);
+		const error = new ContractFunctionExecutionError(rpc, {
+			abi: TOKEN_URI_ABI,
+			functionName: 'tokenURI',
+			args: [ZERO_WORD, ZERO_WORD, 32, 'a melody'],
+		});
+		expect(previewProblem(error)).toEqual(PREVIEW_TOO_LONG_MESSAGE);
+	});
+
+	it('is not fooled by a melody NAMED "out of gas"', () => {
+		// viem's message lists the call's arguments, the name among them.
+		const error = new ContractFunctionExecutionError(
+			new HttpRequestError({
+				url: 'http://127.0.0.1:8545',
+				details: 'fetch failed',
+			}),
+			{
+				abi: TOKEN_URI_ABI,
+				functionName: 'tokenURI',
+				args: [ZERO_WORD, ZERO_WORD, 16, 'out of gas'],
+			},
+		);
+		expect(error.message).toMatch(/out of gas/);
+		expect(previewProblem(error)).not.toEqual(PREVIEW_TOO_LONG_MESSAGE);
 	});
 
 	it('passes any other failure through', () => {
