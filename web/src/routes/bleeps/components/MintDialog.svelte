@@ -119,8 +119,8 @@
 				</p>
 			{:else if player.step === 'Failed' && player.id === id}
 				<p class="flex items-center gap-2 text-sm text-destructive">
-					<AlertCircleIcon class="size-4" />
-					{player.message}
+					<AlertCircleIcon class="size-4 shrink-0" />
+					<span class="min-w-0 wrap-anywhere">{player.message}</span>
 				</p>
 			{/if}
 

@@ -226,8 +226,10 @@
 					<p
 						class="flex items-center justify-center gap-2 text-sm text-destructive"
 					>
-						<AlertCircleIcon class="size-4" />
-						{$preview.message}
+						<AlertCircleIcon class="size-4 shrink-0" />
+						<!-- beside its icon, a flex item as wide as its longest word: a
+						     raw error (hex calldata) widened the page on a phone (QA F30) -->
+						<span class="min-w-0 wrap-anywhere">{$preview.message}</span>
 					</p>
 				{/if}
 			</section>
