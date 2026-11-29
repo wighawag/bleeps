@@ -110,6 +110,8 @@ pnpm externals
 
 and then run `pnpm dev` to bring up the rest in watch mode.
 
+The external services do not outlive the shell that runs them: `pnpm externals` (`dev/externals.sh up`) brings its containers and their volumes down when it ends, whether by Ctrl-C, by its zellij pane being closed, or by `pnpm stop`. A graph-node left behind would otherwise keep polling whatever chain is next on port 8546. If containers were left over anyway (the shell was killed with SIGKILL, or the machine rebooted), `pnpm externals:down` or `pnpm stop` removes them. The compose project is named after the package (`name` in package.json; `COMPOSE_PROJECT_NAME` overrides it). Earlier versions used compose's default, `dev`, so containers left from those (named `dev-graph-node-1` and so on) are removed once with `COMPOSE_PROJECT_NAME=dev pnpm externals:down`, after checking that no other repo's indexer runs under that name.
+
 You can also always run them individually
 
 ## full list of commands
@@ -226,11 +228,15 @@ If no network are specified it will fetch from the env variable `NETWORK_NAME`. 
 
 `pnpm stop`
 
-This stop the container services running
+This kills the zellij session of `pnpm start` and brings the container services down (`pnpm externals:down`). It waits for the containers to be gone. It always succeeds: nothing running and no container runtime installed are fine, and an error removing the containers (a stopped Docker daemon, say) is printed but does not fail it.
 <br/><br/>
 
 `pnpm externals`
-This spawn container services (via `dev/compose.sh`, docker or podman): an IPFS node, postgres and a subgraph node
+This spawn container services (via `dev/externals.sh` and `dev/compose.sh`, docker or podman): an IPFS node, postgres and a subgraph node. It wipes them first and brings them down when it exits.
+<br/><br/>
+
+`pnpm externals:down`
+This stops and removes the container services and their volumes, first stopping a running `pnpm externals` and waiting for it.
 <br/><br/>
 
 `pnpm dev`

@@ -1,7 +1,11 @@
 # graph-node and its dependencies, for indexing the local dev chain.
 #
-# Start with `pnpm externals`, tear down with `pnpm externals:down`. The
-# subgraph is deployed into it by `pnpm subgraph:deploy:local:watch`.
+# Start with `pnpm externals`, tear down with `pnpm externals:down` (which
+# `pnpm stop` also runs). Both go through dev/externals.sh, and `pnpm externals`
+# brings the containers down itself when it exits, so a graph-node is not left
+# polling 8546. dev/externals.sh names the compose project after the package,
+# not after this folder. The subgraph is deployed into it by
+# `pnpm subgraph:deploy:local:watch`.
 #
 # `pnpm externals` WIPES the volumes before starting, on purpose. The dev chain
 # is ephemeral: `hardhat node` starts from genesis every time, so block 134 of
