@@ -1,5 +1,12 @@
 import {readable, type Readable} from 'svelte/store';
-import {BaseError, type PublicClient} from 'viem';
+import {
+	BaseError,
+	decodeFunctionResult,
+	encodeFunctionData,
+	numberToHex,
+	type Hex,
+	type PublicClient,
+} from 'viem';
 import type {TypedDeployments} from '$lib/core/connection/types';
 import {encodeMelodyToChainData, type MelodyInfo} from '$lib/melodies/melody';
 import {parseTokenURI} from '$lib/bleeps/metadata';
@@ -23,6 +30,13 @@ import {melodyRenderer} from '$lib/melodies/deployment';
  * the dev node included on purpose, and says so through `previewProblem`. See
  * docs/adr/0002-melobleeps-tokenuri-gas.md. It is also why previews are
  * debounced rather than fired on every pointer move.
+ *
+ * Some nodes cap `eth_call` far lower: after Amsterdam (EIP-8037) clients that
+ * had not caught up bound eth_call's execution gas to 2^24 whatever the caller
+ * asks (reth before #28583, which the demo's node runs), and then not even
+ * speed 8 renders. Those nodes do not cap `eth_simulateV1` without validation,
+ * so a render that runs out of gas over `eth_call` is tried once more there
+ * (`renderTokenURI`). See F30 in the ADR.
  */
 export type PreviewState =
 	| {step: 'Idle'}
@@ -43,32 +57,159 @@ const DEBOUNCE_MS = 400;
 export const PREVIEW_TOO_LONG_MESSAGE =
 	'Too long to render on this node: at this speed the on-chain render needs more gas than the node allows for a read. Lower the speed (16 or under fits a standard node).';
 
-const OUT_OF_GAS = /out of gas|gas required exceeds allowance/i;
+const OUT_OF_GAS = /out of gas|gas required exceeds/i;
 
-/** What to show for a failed render. */
-export function previewProblem(error: unknown): string {
-	// The node's words sit at the bottom of viem's chain of causes (the RPC
-	// error's `details`), under a generic "Missing or invalid parameters". Only
-	// a viem error's `shortMessage` and `details` are read, never its `message`:
-	// that one lists the call's arguments, the melody's NAME among them, and a
-	// melody called "out of gas" must not turn a network error into this.
-	const saysOutOfGas = (value: unknown) => {
+/**
+ * Whether anything in `error`'s chain says `pattern`.
+ *
+ * The node's words sit at the bottom of viem's chain of causes (the RPC
+ * error's `details`), under a generic "Missing or invalid parameters". Only a
+ * viem error's `shortMessage` and `details` are read, never its `message`: that
+ * one lists the call's arguments, the melody's NAME among them, and a melody
+ * called "out of gas" must not turn a network error into a gas problem.
+ */
+function chainSays(error: unknown, pattern: RegExp): boolean {
+	const says = (value: unknown) => {
 		const texts =
 			value instanceof BaseError
 				? [value.shortMessage, value.details]
 				: value instanceof Error
 					? [value.message]
 					: [];
-		return texts.some((text) => OUT_OF_GAS.test(text ?? ''));
+		return texts.some((text) => pattern.test(text ?? ''));
 	};
-	const outOfGas =
-		error instanceof BaseError
-			? error.walk(saysOutOfGas) !== null
-			: saysOutOfGas(error);
-	if (outOfGas) {
+	return error instanceof BaseError ? error.walk(says) !== null : says(error);
+}
+
+/** Whether the node refused the render for its gas. */
+export function isOutOfGas(error: unknown): boolean {
+	return chainSays(error, OUT_OF_GAS);
+}
+
+/** What to show for a failed render. */
+export function previewProblem(error: unknown): string {
+	if (isOutOfGas(error)) {
 		return PREVIEW_TOO_LONG_MESSAGE;
 	}
 	return error instanceof Error ? error.message : 'could not render';
+}
+
+/**
+ * The gas `eth_simulateV1` is given for a render. The costliest melody the
+ * editor can make needs about 92M at speed 32 (ADR 0002); measured on the
+ * demo's node, the starter tune at 32 used 77.6M of it.
+ */
+export const SIMULATE_GAS = 100_000_000n;
+
+/**
+ * JSON-RPC codes a node answers with for a method it does not serve:
+ * -32601 method not found (the standard), -32004 method not supported (EDR,
+ * EIP-1474), -32600 invalid request (some gateways, "Unsupported method").
+ */
+const UNSUPPORTED_CODES = new Set([-32601, -32004, -32600]);
+const UNSUPPORTED =
+	/not supported|unsupported|method not found|does not exist|not available|not allowed|not whitelisted/i;
+
+/** Whether the node said it does not serve `eth_simulateV1`. */
+export function isSimulateUnsupported(error: unknown): boolean {
+	const hasCode = (value: unknown) =>
+		typeof value === 'object' &&
+		value !== null &&
+		UNSUPPORTED_CODES.has((value as {code?: unknown}).code as number);
+	const coded =
+		error instanceof BaseError ? error.walk(hasCode) !== null : hasCode(error);
+	return coded || chainSays(error, UNSUPPORTED);
+}
+
+/** The render failed inside `eth_simulateV1` (the call's status was 0x0). */
+export class SimulatedRenderError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = 'SimulatedRenderError';
+	}
+}
+
+type SimulatedCall = {
+	status: Hex;
+	returnData: Hex;
+	error?: {code?: number; message?: string; data?: Hex};
+};
+
+/**
+ * `MeloBleepsTokenURI.tokenURI`, rendered on chain.
+ *
+ * `eth_call` first: the dev node and any up-to-date node serve it. ONLY when it
+ * runs out of gas is the same call tried once through `eth_simulateV1` (one
+ * block, one call, validation off, `SIMULATE_GAS`), which nodes that cap
+ * eth_call at 2^24 (EIP-8037, F30) do not cap. A revert or any other failure of
+ * the eth_call is the answer and is not retried. If the node does not serve
+ * `eth_simulateV1` (the dev node, EDR, does not), the ORIGINAL out-of-gas error
+ * is what fails, so the composer still reads "lower the speed". A call the
+ * simulation runs and fails throws `SimulatedRenderError` with the node's
+ * words, which `previewProblem` reads like any other.
+ */
+export async function renderTokenURI(
+	publicClient: PublicClient,
+	renderer: {address: `0x${string}`; abi: unknown},
+	args: readonly [Hex, Hex, number, string],
+): Promise<string> {
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const abi = renderer.abi as any;
+	try {
+		return (await publicClient.readContract({
+			address: renderer.address,
+			abi,
+			functionName: 'tokenURI',
+			args,
+		})) as string;
+	} catch (callError) {
+		if (!isOutOfGas(callError)) {
+			throw callError;
+		}
+		const data = encodeFunctionData({abi, functionName: 'tokenURI', args});
+		let blocks: {calls: SimulatedCall[]}[];
+		try {
+			blocks = (await publicClient.request({
+				method: 'eth_simulateV1',
+				params: [
+					{
+						blockStateCalls: [
+							{
+								calls: [
+									{
+										to: renderer.address,
+										data,
+										gas: numberToHex(SIMULATE_GAS),
+									},
+								],
+							},
+						],
+						validation: false,
+					},
+					'latest',
+				],
+			})) as unknown as {calls: SimulatedCall[]}[];
+		} catch (simulateError) {
+			if (isSimulateUnsupported(simulateError)) {
+				throw callError;
+			}
+			throw simulateError;
+		}
+		const call = blocks?.[0]?.calls?.[0];
+		if (!call) {
+			throw new SimulatedRenderError('The node returned no result.');
+		}
+		if (call.status !== '0x1') {
+			throw new SimulatedRenderError(
+				call.error?.message ?? 'The render reverted.',
+			);
+		}
+		return decodeFunctionResult({
+			abi,
+			functionName: 'tokenURI',
+			data: call.returnData,
+		}) as string;
+	}
 }
 
 export function createMelodyPreview(params: {
@@ -104,15 +245,16 @@ export function createMelodyPreview(params: {
 
 				const {data1, data2} = encodeMelodyToChainData(current);
 				try {
-					const tokenURI = await publicClient.readContract({
-						...renderer,
-						functionName: 'tokenURI',
-						args: [data1, data2, current.speed, current.name],
-					});
+					const tokenURI = await renderTokenURI(publicClient, renderer, [
+						data1,
+						data2,
+						current.speed,
+						current.name,
+					]);
 					if (mine !== generation) {
 						return;
 					}
-					const metadata = parseTokenURI(tokenURI as string);
+					const metadata = parseTokenURI(tokenURI);
 					set({
 						step: 'Rendered',
 						name: metadata.name,
