@@ -4,7 +4,9 @@ import {
 	BaseError,
 	ContractFunctionExecutionError,
 	ContractFunctionRevertedError,
+	encodeFunctionData,
 	encodeFunctionResult,
+	UnsupportedProviderMethodError,
 	HttpRequestError,
 	InvalidParamsRpcError,
 	InvalidRequestRpcError,
@@ -269,7 +271,13 @@ describe('renderTokenURI', () => {
 		expect(blocks[0].calls).toHaveLength(1);
 		expect(blocks[0].calls[0].to).toBe(renderer.address);
 		expect(BigInt(blocks[0].calls[0].gas)).toBe(SIMULATE_GAS);
-		expect(blocks[0].calls[0].data.startsWith('0x')).toBe(true);
+		expect(blocks[0].calls[0].data).toBe(
+			encodeFunctionData({
+				abi: TOKEN_URI_ABI,
+				functionName: 'tokenURI',
+				args: [...args],
+			}),
+		);
 	});
 
 	it('reports the ORIGINAL out of gas when the node does not serve eth_simulateV1 (EDR)', async () => {
@@ -416,6 +424,23 @@ describe('isSimulateUnsupported', () => {
 		expect(
 			isSimulateUnsupported({code: -32601, message: 'method not found'}),
 		).toBe(true);
+		expect(
+			isSimulateUnsupported(
+				new UnsupportedProviderMethodError(new Error('eth_simulateV1')),
+			),
+		).toBe(true);
+		expect(
+			isSimulateUnsupported(
+				new RpcRequestError({
+					body: {method: 'eth_simulateV1'},
+					error: {
+						code: -32000,
+						message: 'gas limit exceeds block gas limit',
+					},
+					url: 'https://x',
+				}),
+			),
+		).toBe(true);
 	});
 
 	it('does not take a network failure for it', () => {
@@ -425,5 +450,22 @@ describe('isSimulateUnsupported', () => {
 			),
 		).toBe(false);
 		expect(isSimulateUnsupported(new Error('timeout'))).toBe(false);
+	});
+
+	it('does not take a refusal of the call for it', () => {
+		expect(
+			isSimulateUnsupported(
+				new TransactionRejectedRpcError(
+					new RpcRequestError({
+						body: {method: 'eth_simulateV1'},
+						error: {
+							code: -32003,
+							message: 'out of gas: gas required exceeds: 100000000',
+						},
+						url: 'https://x',
+					}),
+				),
+			),
+		).toBe(false);
 	});
 });
