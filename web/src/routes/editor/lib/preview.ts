@@ -102,13 +102,19 @@ export function previewProblem(error: unknown): string {
 export const SIMULATE_GAS = 100_000_000n;
 
 /**
- * JSON-RPC codes a node answers with for a method it does not serve:
+ * Codes a node or a wallet answers with for a method it does not serve:
  * -32601 method not found (the standard), -32004 method not supported (EDR,
- * EIP-1474), -32600 invalid request (some gateways, "Unsupported method").
+ * EIP-1474), -32600 invalid request (some gateways, "Unsupported method"), 4200
+ * unsupported method (EIP-1193, a wallet's provider).
  */
-const UNSUPPORTED_CODES = new Set([-32601, -32004, -32600]);
+const UNSUPPORTED_CODES = new Set([-32601, -32004, -32600, 4200]);
+/**
+ * The same said in words. "gas limit" covers a node that refuses the
+ * simulation's allowance itself (over its block gas limit): the fallback is not
+ * available there either, so the eth_call's own refusal stands.
+ */
 const UNSUPPORTED =
-	/not supported|unsupported|method not found|does not exist|not available|not allowed|not whitelisted/i;
+	/not supported|unsupported|does not support|method not found|does not exist|not whitelisted|gas limit/i;
 
 /** Whether the node said it does not serve `eth_simulateV1`. */
 export function isSimulateUnsupported(error: unknown): boolean {
