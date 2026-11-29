@@ -144,8 +144,8 @@
 	<p class="text-sm text-muted-foreground">{result.message}</p>
 {:else if result.step === 'Failed'}
 	<p class="flex items-center gap-2 text-sm text-destructive">
-		<AlertCircleIcon class="size-4" />
-		{result.message}
+		<AlertCircleIcon class="size-4 shrink-0" />
+		<span class="min-w-0 wrap-anywhere">{result.message}</span>
 	</p>
 {:else if visibleMelodies.length === 0 && stillPending.length === 0}
 	<p class="text-sm text-muted-foreground">{emptyMessage}</p>
@@ -188,8 +188,10 @@
 					</div>
 					{#if $melodyPlayer.id === indexed.id && $melodyPlayer.phase === 'error'}
 						<p class="flex items-center gap-1 text-xs text-destructive">
-							<AlertCircleIcon class="size-3" />
-							{$melodyPlayer.error ?? 'could not play'}
+							<AlertCircleIcon class="size-3 shrink-0" />
+							<span class="min-w-0 wrap-anywhere"
+								>{$melodyPlayer.error ?? 'could not play'}</span
+							>
 						</p>
 					{/if}
 				{:else}

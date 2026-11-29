@@ -110,8 +110,8 @@
 				>
 			{:else}
 				<p class="flex items-center gap-2 text-sm text-destructive">
-					<AlertCircleIcon class="size-4" />
-					{$bleep.message}
+					<AlertCircleIcon class="size-4 shrink-0" />
+					<span class="min-w-0 wrap-anywhere">{$bleep.message}</span>
 				</p>
 			{/if}
 		</div>
