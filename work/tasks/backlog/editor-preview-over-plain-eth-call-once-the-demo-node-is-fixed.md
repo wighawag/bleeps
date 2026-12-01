@@ -45,4 +45,4 @@ Once the probe shows the cap gone on the node the demo uses (confirm which RPC t
 
 ## Related (not part of this task)
 
-F24's remainder, from the same QA baseline: the e2e's stalling wallet, like a real extension, still forwards `eth_chainId` to the node, so while a heavy editor render holds the single-threaded dev node, a concurrent connect can time out. That is why the editor render e2e keeps its own Playwright project, run after the others (2d1358c3). The human judged it fine as is (2026-12-01); revisit only if that project's isolation becomes a cost.
+F24's remainder, from the same QA baseline, is its own task: `work/tasks/backlog/editor-render-e2e-back-with-the-other-suites.md` (the editor render e2e back with the other suites once the stalling wallet answers `eth_chainId` itself).
