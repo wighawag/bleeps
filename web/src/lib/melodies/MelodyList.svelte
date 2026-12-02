@@ -2,17 +2,17 @@
 	import {writable} from 'svelte/store';
 	import {toast} from 'svelte-sonner';
 	import MelodyCanvas from './MelodyCanvas.svelte';
-	import Address from '$lib/core/ui/ethereum/Address.svelte';
-	import {Button} from '$lib/shadcn/ui/button';
-	import {Spinner} from '$lib/shadcn/ui/spinner';
+	import Address from '#lib/core/ui/ethereum/Address.svelte';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
 	import AlertCircleIcon from '@lucide/svelte/icons/alert-circle';
 	import PlayIcon from '@lucide/svelte/icons/play';
 	import PauseIcon from '@lucide/svelte/icons/pause';
 	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import FlameIcon from '@lucide/svelte/icons/flame';
 	import type {MelodyIndexResult} from './index';
-	import {mergePendingMelodies, type PendingMelody} from '$lib/view/index';
-	import {getAppContext, params} from '$lib';
+	import {mergePendingMelodies, type PendingMelody} from '#lib/view/index.js';
+	import {getAppContext, params} from '#lib';
 	import {melodyPlayer, toggleMelodyPlay} from './play';
 	import {allowBurnParam, burnMelody, filterBurned} from './burn';
 

@@ -2,7 +2,7 @@ import {
 	decodeMelodyFromString,
 	emptyMelody,
 	type MelodyInfo,
-} from '$lib/melodies/melody';
+} from '#lib/melodies/melody.js';
 
 /**
  * Melodies live in the URL hash, so a work in progress can be shared or

@@ -1,19 +1,19 @@
 <script lang="ts">
-	import * as Modal from '$lib/core/ui/modal/index.js';
-	import {Button} from '$lib/shadcn/ui/button';
-	import {Spinner} from '$lib/shadcn/ui/spinner';
-	import Address from '$lib/core/ui/ethereum/Address.svelte';
-	import BleepTile from '$lib/bleeps/BleepTile.svelte';
+	import * as Modal from '#lib/core/ui/modal/index.js';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
+	import Address from '#lib/core/ui/ethereum/Address.svelte';
+	import BleepTile from '#lib/bleeps/BleepTile.svelte';
 	import AlertCircleIcon from '@lucide/svelte/icons/alert-circle';
-	import {route} from '$lib';
-	import {formatBalance} from '$lib/core/utils/format/balance';
-	import {instrumentNameFromId, noteName} from '$lib/melodies/notes';
-	import {isOwned} from '$lib/bleeps/grid';
-	import {isCreatorReserved} from '$lib/sale/mode';
-	import type {PlayerState} from '$lib/bleeps/player';
-	import type {BleepSound} from '$lib/bleeps/sound';
-	import type {SalePass} from '$lib/sale/passes';
-	import type {SalePhase} from '$lib/sale/sale-state';
+	import {route} from '#lib';
+	import {formatBalance} from '#lib/core/utils/format/balance.js';
+	import {instrumentNameFromId, noteName} from '#lib/melodies/notes.js';
+	import {isOwned} from '#lib/bleeps/grid.js';
+	import {isCreatorReserved} from '#lib/sale/mode.js';
+	import type {PlayerState} from '#lib/bleeps/player.js';
+	import type {BleepSound} from '#lib/bleeps/sound.js';
+	import type {SalePass} from '#lib/sale/passes.js';
+	import type {SalePhase} from '#lib/sale/sale-state.js';
 
 	type Props = {
 		/** The Bleep under consideration, or undefined when the dialog is closed. */

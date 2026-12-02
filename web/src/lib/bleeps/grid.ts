@@ -1,4 +1,4 @@
-import {instrumentName} from '$lib/melodies/notes';
+import {instrumentName} from '#lib/melodies/notes.js';
 
 /**
  * The Bleeps grid, arranged the way the token ids are: 9 instruments of 64 notes,

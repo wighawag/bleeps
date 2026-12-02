@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {MAINNET_CONTRACTS} from '$lib/mainnet';
+import {MAINNET_CONTRACTS} from '#lib/mainnet.js';
 
 /**
  * The footer quotes three mainnet addresses as plain text. They are typed by

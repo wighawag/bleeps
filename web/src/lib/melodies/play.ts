@@ -1,8 +1,8 @@
 import {get, writable, type Readable, type Writable} from 'svelte/store';
 import type {PublicClient} from 'viem';
-import type {TypedDeployments} from '$lib/core/connection/types';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 import {encodeMelodyToChainData, type MelodyInfo} from './melody';
-import {parseTokenURI} from '$lib/bleeps/metadata';
+import {parseTokenURI} from '#lib/bleeps/metadata.js';
 import {melodyRenderer} from './deployment';
 
 /**

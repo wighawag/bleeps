@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {MAX_OWNER_LABEL_LENGTH, ownerLabel} from '$lib/bleeps/owner-label';
+import {MAX_OWNER_LABEL_LENGTH, ownerLabel} from '#lib/bleeps/owner-label.js';
 
 const OWNER = '0x1234567890abcdef1234567890abcdef12345678';
 

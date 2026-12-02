@@ -2,15 +2,15 @@ import {get} from 'svelte/store';
 import {
 	InsufficientFundsError,
 	isUserRejectionError,
-} from '$lib/core/transaction';
-import {txErrorDetails} from '$lib/core/transaction/tx-error-summary';
-import type {Context} from '$lib/context/types';
+} from '#lib/core/transaction/index.js';
+import {txErrorDetails} from '#lib/core/transaction/tx-error-summary.js';
+import type {Context} from '#lib/context/types.js';
 import {
 	encodeMelodyToChainData,
 	melodyNameProblem,
 	type MelodyInfo,
-} from '$lib/melodies/melody';
-import {melodyToken} from '$lib/melodies/deployment';
+} from '#lib/melodies/melody.js';
+import {melodyToken} from '#lib/melodies/deployment.js';
 import {mintProblemFromError, type MintProblem} from './mint-problem';
 
 export type MintMelodyResult =

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import {url} from '$lib/kit/paths';
+	import {url} from '#lib/kit/paths.js';
 	import {
 		DISCORD_URL,
 		MAINNET_CONTRACTS,
 		REPO_URL,
 		TWITTER_URL,
 		etherscanAddress,
-	} from '$lib/mainnet';
-	import DiscordIcon from '$lib/icons/DiscordIcon.svelte';
-	import TwitterIcon from '$lib/icons/TwitterIcon.svelte';
-	import GitHubIcon from '$lib/icons/GitHubIcon.svelte';
+	} from '#lib/mainnet.js';
+	import DiscordIcon from '#lib/icons/DiscordIcon.svelte';
+	import TwitterIcon from '#lib/icons/TwitterIcon.svelte';
+	import GitHubIcon from '#lib/icons/GitHubIcon.svelte';
 
 	// The wording is the pre-template site's, and the addresses are mainnet's
 	// wherever this is built: the footer describes the project, not the chain the

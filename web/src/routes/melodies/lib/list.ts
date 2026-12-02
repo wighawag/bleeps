@@ -4,7 +4,7 @@ import type {
 	MelodyIndex,
 	MelodyIndexResult,
 	MelodyQuery,
-} from '$lib/melodies/index';
+} from '#lib/melodies/index/index.js';
 
 /**
  * A list of melodies from the index, refreshed on a timer.

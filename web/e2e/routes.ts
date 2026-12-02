@@ -39,7 +39,7 @@ function labelAsAddress(label: string): string {
  * contract (as /contracts lists it), one of that contract's view functions and
  * the write the contracts page's suites send. The values are a node's own: here
  * the greetings demo and its GreetingsRegistry. The app names the same page in
- * `MAIN_PAGE` of its `$app-specific` module; a node changes both.
+ * `MAIN_PAGE` of its `#app-specific` module; a node changes both.
  */
 export const MAIN_PAGE = {
 	// Bleeps' main page is `/bleeps/`, which stands in for the template's

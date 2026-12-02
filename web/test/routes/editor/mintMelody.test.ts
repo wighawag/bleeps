@@ -4,7 +4,7 @@ import {
 	mintMelody,
 	type MintMelodyDeps,
 } from '../../../src/routes/editor/lib/mintMelody';
-import {emptyMelody, encodeMelodyToChainData} from '$lib/melodies/melody';
+import {emptyMelody, encodeMelodyToChainData} from '#lib/melodies/melody.js';
 
 const MELO = '0xaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaA' as const;
 const SENDER = '0xbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbB' as const;

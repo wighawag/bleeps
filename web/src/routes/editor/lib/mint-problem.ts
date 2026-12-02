@@ -1,5 +1,5 @@
 import {BaseError, ContractFunctionRevertedError} from 'viem';
-import {txErrorSummary} from '$lib/core/transaction/tx-error-summary';
+import {txErrorSummary} from '#lib/core/transaction/tx-error-summary.js';
 
 /**
  * What went wrong with a mint, said in a way a composer can act on.

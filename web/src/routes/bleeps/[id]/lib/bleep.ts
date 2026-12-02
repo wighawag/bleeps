@@ -1,11 +1,11 @@
 import {readable, type Readable} from 'svelte/store';
 import type {PublicClient} from 'viem';
-import type {TypedDeployments} from '$lib/core/connection/types';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 import {
 	cachedBleepSound,
 	fetchBleepSound,
 	type BleepSound,
-} from '$lib/bleeps/sound';
+} from '#lib/bleeps/sound.js';
 
 /**
  * One Bleep's own render, straight from the contract.

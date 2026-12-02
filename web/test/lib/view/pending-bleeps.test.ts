@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {mergePendingBleeps, pendingBleepsFrom} from '$lib/view/index';
+import {mergePendingBleeps, pendingBleepsFrom} from '#lib/view/index.js';
 
 const BUYER = '0xAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaa';
 const OTHER = '0xBBBBbbbbBBBBbbbbBBBBbbbbBBBBbbbbBBBBbbbb';

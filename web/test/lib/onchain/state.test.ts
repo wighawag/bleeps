@@ -1,8 +1,8 @@
 import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest';
 import {get} from 'svelte/store';
-import {NUM_BLEEPS, createOnchainState} from '$lib/onchain/state';
+import {NUM_BLEEPS, createOnchainState} from '#lib/onchain/state.js';
 import type {PublicClient} from 'viem';
-import type {TypedDeployments} from '$lib/core/connection/types';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 
 const BLEEPS = '0xaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaA' as const;
 const DAO = '0xbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbB' as const;

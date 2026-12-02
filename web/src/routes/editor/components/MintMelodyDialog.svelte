@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as Modal from '$lib/core/ui/modal/index.js';
-	import {Button} from '$lib/shadcn/ui/button';
-	import {Spinner} from '$lib/shadcn/ui/spinner';
+	import * as Modal from '#lib/core/ui/modal/index.js';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
 	import AlertCircleIcon from '@lucide/svelte/icons/alert-circle';
 	import MusicIcon from '@lucide/svelte/icons/music';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
-	import {instrumentName} from '$lib/melodies/notes';
+	import {instrumentName} from '#lib/melodies/notes.js';
 	import {wayOutOf} from '../lib/mint-problem';
 	import type {MintFlow} from '../lib/mint-flow';
 

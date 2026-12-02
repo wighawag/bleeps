@@ -1,10 +1,10 @@
 <script lang="ts">
-	import DefaultHead from '$lib/metadata/DefaultHead.svelte';
-	import {url} from '$lib/kit/paths';
-	import {getAppContext} from '$lib';
-	import BleepTile from '$lib/bleeps/BleepTile.svelte';
-	import {route} from '$lib';
-	import {DEMO_URL, HAS_MELODIES} from '$lib/navigation';
+	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
+	import {url} from '#lib/kit/paths.js';
+	import {getAppContext} from '#lib';
+	import BleepTile from '#lib/bleeps/BleepTile.svelte';
+	import {route} from '#lib';
+	import {DEMO_URL, HAS_MELODIES} from '#lib/navigation.js';
 
 	// Content and wording are the pre-template site's, unchanged. Only the
 	// plumbing moved: contracts.json became the deployments store, BleepsSVG

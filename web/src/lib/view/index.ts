@@ -1,9 +1,9 @@
 import {derived, type Readable} from 'svelte/store';
-import type {BleepsState, OnchainStateStore} from '$lib/onchain/state';
-import type {Schema} from '$lib/account/AccountData';
+import type {BleepsState, OnchainStateStore} from '#lib/onchain/state.js';
+import type {Schema} from '#lib/account/AccountData.js';
 import type {FieldReadable} from 'synqable';
-import type {IndexedMelody} from '$lib/melodies/index/types';
-import {bleepsMode, type BleepsMode} from '$lib/sale/mode';
+import type {IndexedMelody} from '#lib/melodies/index/types.js';
+import {bleepsMode, type BleepsMode} from '#lib/sale/mode.js';
 
 /**
  * The Bleeps world as the user should see it right now.

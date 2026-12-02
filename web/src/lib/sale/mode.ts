@@ -1,4 +1,4 @@
-import {NOTES_PER_INSTRUMENT, isOwned} from '$lib/bleeps/grid';
+import {NOTES_PER_INSTRUMENT, isOwned} from '#lib/bleeps/grid.js';
 
 /**
  * Which experience the app offers.

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type {Snippet} from 'svelte';
-	import {HAS_MELODIES} from '$lib/navigation';
+	import {HAS_MELODIES} from '#lib/navigation.js';
 
 	/**
 	 * A page that only exists where melodies do.
@@ -13,7 +13,7 @@
 	 * route's `+page.ts` load, which is where routing decisions belong and which
 	 * runs BEFORE anything renders, so there is no flash of an empty page first.
 	 * This component used to call `goto` from `$app/navigation`, which made it
-	 * one of two files in the tree naming the framework outside `$lib/kit` (see
+	 * one of two files in the tree naming the framework outside `#lib/kit` (see
 	 * test/framework-boundary.test.ts and ADR-0004 on the `work` branch). The
 	 * navigation service deliberately covers history and location, not route
 	 * changes, so there was nothing framework-free to move it to.

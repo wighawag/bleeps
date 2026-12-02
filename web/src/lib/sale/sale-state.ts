@@ -2,8 +2,8 @@ import type {PublicClient} from 'viem';
 import {
 	createPollingStore,
 	type PollingStore,
-} from '$lib/core/connection/polling-store';
-import type {SaleDeployment} from '$lib/sale/deployment';
+} from '#lib/core/connection/polling-store.js';
+import type {SaleDeployment} from '#lib/sale/deployment.js';
 import type {Readable} from 'svelte/store';
 
 /**

@@ -11,7 +11,7 @@ import {
 	melodyNameProblem,
 	type MelodyInfo,
 	type Slot,
-} from '$lib/melodies/melody';
+} from '#lib/melodies/melody.js';
 
 function melody(
 	slots: Slot[],

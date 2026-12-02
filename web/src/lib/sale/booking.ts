@@ -2,7 +2,7 @@ import type {Readable} from 'svelte/store';
 import {
 	createPollingStore,
 	type PollingStore,
-} from '$lib/core/connection/polling-store';
+} from '#lib/core/connection/polling-store.js';
 
 /**
  * The booking service: purchase intents, so two people do not spend gas on the

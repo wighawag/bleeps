@@ -1,6 +1,6 @@
 import {describe, expect, it, vi, beforeEach, afterEach} from 'vitest';
-import {createSubgraphMelodyIndex} from '$lib/melodies/index/subgraph';
-import {encodeMelodyToChainData, emptyMelody} from '$lib/melodies/melody';
+import {createSubgraphMelodyIndex} from '#lib/melodies/index/subgraph.js';
+import {encodeMelodyToChainData, emptyMelody} from '#lib/melodies/melody.js';
 
 const ENDPOINT = 'http://indexer.test/graphql';
 const CREATOR = '0xAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaa';

@@ -1,15 +1,15 @@
 <script lang="ts">
 	import {page} from '$app/state';
-	import DefaultHead from '$lib/metadata/DefaultHead.svelte';
-	import {getAppContext, route} from '$lib';
-	import BleepTile from '$lib/bleeps/BleepTile.svelte';
-	import Address from '$lib/core/ui/ethereum/Address.svelte';
-	import {Button} from '$lib/shadcn/ui/button';
-	import {Spinner} from '$lib/shadcn/ui/spinner';
+	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
+	import {getAppContext, route} from '#lib';
+	import BleepTile from '#lib/bleeps/BleepTile.svelte';
+	import Address from '#lib/core/ui/ethereum/Address.svelte';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
 	import AlertCircleIcon from '@lucide/svelte/icons/alert-circle';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
-	import {isValidBleepId, isOwned} from '$lib/bleeps/grid';
-	import {instrumentNameFromId, noteName, hertz} from '$lib/melodies/notes';
+	import {isValidBleepId, isOwned} from '#lib/bleeps/grid.js';
+	import {instrumentNameFromId, noteName, hertz} from '#lib/melodies/notes.js';
 	import {createBleepState} from './lib/bleep';
 
 	const {publicClient, deployments, viewState, account} = getAppContext();

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import SaleCountdown from '$lib/sale/SaleCountdown.svelte';
-	import MandalaIcon from '$lib/icons/MandalaIcon.svelte';
-	import PassKeyIcon from '$lib/icons/PassKeyIcon.svelte';
-	import {formatBalance} from '$lib/core/utils/format/balance';
-	import {Spinner} from '$lib/shadcn/ui/spinner';
-	import type {SalePass} from '$lib/sale/passes';
-	import type {SaleInfo, SalePhase} from '$lib/sale/sale-state';
+	import SaleCountdown from '#lib/sale/SaleCountdown.svelte';
+	import MandalaIcon from '#lib/icons/MandalaIcon.svelte';
+	import PassKeyIcon from '#lib/icons/PassKeyIcon.svelte';
+	import {formatBalance} from '#lib/core/utils/format/balance.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
+	import type {SalePass} from '#lib/sale/passes.js';
+	import type {SaleInfo, SalePhase} from '#lib/sale/sale-state.js';
 
 	type Props = {
 		startTime: number;

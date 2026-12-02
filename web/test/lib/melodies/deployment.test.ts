@@ -5,8 +5,8 @@ import {
 	hasMelodies,
 	melodyRenderer,
 	melodyToken,
-} from '$lib/melodies/deployment';
-import type {TypedDeployments} from '$lib/core/connection/types';
+} from '#lib/melodies/deployment.js';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 
 /**
  * bleeps.art and demo.bleeps.art are this same code built against different

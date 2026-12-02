@@ -4,9 +4,9 @@
 		hertz,
 		instrumentNameFromId,
 		noteName,
-	} from '$lib/melodies/notes';
-	import {useENS} from '$lib/core/capabilities';
-	import {createENSNameStore} from '$lib/core/ui/ethereum/ens';
+	} from '#lib/melodies/notes.js';
+	import {useENS} from '#lib/core/capabilities/index.js';
+	import {createENSNameStore} from '#lib/core/ui/ethereum/ens.js';
 	import {ownerLabel} from './owner-label';
 
 	type Props = {

@@ -1,6 +1,6 @@
 import {describe, expect, it, vi, beforeEach} from 'vitest';
 import {get} from 'svelte/store';
-import {emptyMelody} from '$lib/melodies/melody';
+import {emptyMelody} from '#lib/melodies/melody.js';
 import type {MintMelodyResult} from '../../../src/routes/editor/lib/mintMelody';
 
 const mintMelody = vi.hoisted(() => vi.fn());

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import DefaultHead from '$lib/metadata/DefaultHead.svelte';
-	import {getAppContext, route} from '$lib';
-	import {url} from '$lib/kit/paths';
-	import {Button} from '$lib/shadcn/ui/button';
-	import SaleCountdown from '$lib/sale/SaleCountdown.svelte';
-	import {saleDeployment} from '$lib/sale/deployment';
-	import {DEMO_URL, HAS_MELODIES} from '$lib/navigation';
+	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
+	import {getAppContext, route} from '#lib';
+	import {url} from '#lib/kit/paths.js';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
+	import SaleCountdown from '#lib/sale/SaleCountdown.svelte';
+	import {saleDeployment} from '#lib/sale/deployment.js';
+	import {DEMO_URL, HAS_MELODIES} from '#lib/navigation.js';
 
 	// Content, wording and graphics are the pre-template site's. Only the
 	// plumbing moved.

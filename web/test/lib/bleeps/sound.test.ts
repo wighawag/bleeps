@@ -3,9 +3,9 @@ import {
 	cachedBleepSound,
 	clearBleepSoundCache,
 	fetchBleepSound,
-} from '$lib/bleeps/sound';
+} from '#lib/bleeps/sound.js';
 import type {PublicClient} from 'viem';
-import type {TypedDeployments} from '$lib/core/connection/types';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 
 const TOKEN_URI =
 	'data:application/json,{"name":"NOISE%20D2","image":"data:image/svg+xml;utf8,<svg/>","animation_url":"data:audio/wav;base64,AAAA"}';
