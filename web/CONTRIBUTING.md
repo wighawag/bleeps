@@ -408,7 +408,7 @@ Debug UI components are in `#lib/ui/debug/` and only rendered in development:
 ```typescript
 <script lang="ts">
   import { DebugPanel } from '#lib/ui/debug/index.js';
-  import { dev } from '$app/environment';
+  import { dev } from '$app/env';
 </script>
 
 {#if dev}
