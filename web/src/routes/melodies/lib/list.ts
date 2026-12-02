@@ -1,4 +1,4 @@
-import {dev} from '$app/environment';
+import {dev} from '$app/env';
 import {readable, type Readable} from 'svelte/store';
 import type {
 	MelodyIndex,

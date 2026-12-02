@@ -1,4 +1,4 @@
-import {PUBLIC_SUBGRAPH_URL} from '$env/static/public';
+import {PUBLIC_SUBGRAPH_URL} from '#lib/kit/env.js';
 import {HAS_MELODIES} from '#lib/navigation.js';
 import {resolveURLForThisPage} from '#lib/core/env/same-host.js';
 import {createSubgraphMelodyIndex} from './subgraph';
