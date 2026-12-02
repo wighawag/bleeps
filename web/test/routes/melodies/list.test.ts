@@ -5,7 +5,7 @@ import type {MelodyIndex} from '#lib/melodies/index/index.js';
 // `dev` decides whether the no-index message names an environment variable, so
 // the test drives it rather than inheriting whatever vitest's mode implies.
 const environment = vi.hoisted(() => ({dev: false}));
-vi.mock('$app/environment', () => environment);
+vi.mock('$app/env', () => environment);
 
 const {createMelodyList} =
 	await import('../../../src/routes/melodies/lib/list');
