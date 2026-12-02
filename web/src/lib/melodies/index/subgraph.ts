@@ -1,4 +1,7 @@
-import {decodeMelodyFromChainData, DEFAULT_SPEED} from '#lib/melodies/melody.js';
+import {
+	decodeMelodyFromChainData,
+	DEFAULT_SPEED,
+} from '#lib/melodies/melody.js';
 import type {IndexedMelody, MelodyIndex, MelodyQuery} from './types';
 
 /**
