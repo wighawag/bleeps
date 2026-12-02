@@ -39,7 +39,8 @@ up)
 		echo "node already up on $RPC_URL"
 	else
 		cd "$ROOT_DIR/contracts"
-		setsid pnpm run node:local --port "$RPC_PORT" >"$NODE_LOG" 2>&1 &
+		# the port goes in as PORT_NODE, which node:local reads (@@PORT_NODE)
+		PORT_NODE="$RPC_PORT" setsid pnpm run node:local >"$NODE_LOG" 2>&1 &
 		NODE_PID=$!
 		OWN_PGID="$(ps -o pgid= -p $$ | tr -d ' ')"
 		for _ in 1 2 3 4 5; do
