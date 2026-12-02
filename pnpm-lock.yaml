@@ -213,8 +213,8 @@ importers:
         specifier: ^4.7.9
         version: 4.7.10
       ldenv:
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.7.0
+        version: 0.7.0
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
