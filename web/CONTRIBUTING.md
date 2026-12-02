@@ -150,7 +150,7 @@ onMount(() => { ... });
 All stores follow a dual-store architecture:
 
 ```typescript
-// $lib/onchain/balance.ts
+// src/lib/onchain/balance.ts
 import {writable} from 'svelte/store';
 
 interface BalanceStatus {
@@ -187,7 +187,7 @@ export function createBalanceStore() {
 Services are initialized once and provided via context:
 
 ```typescript
-// $lib/context/index.ts
+// src/lib/context/index.ts
 export async function createContext() {
 	const connectionService = createConnectionService();
 	const transactionService = createTransactionService();
@@ -265,7 +265,7 @@ import {PendingOperationBanner} from '#lib/ui/pending-operation/index.js';
 4. **Export types from dedicated files** when shared across modules
 
 ```typescript
-// $lib/core/connection/types.ts
+// src/lib/core/connection/types.ts
 export interface ConnectionStatus {
 	isConnected: boolean;
 	chainId: number | null;
