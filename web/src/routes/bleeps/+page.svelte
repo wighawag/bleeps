@@ -14,7 +14,7 @@
 	import {bookedBleeps, createBookingClient} from '#lib/sale/booking.js';
 	import {mintBleep} from '#lib/sale/mintBleep.js';
 	import {idsForSale} from '#lib/sale/mode.js';
-	import {PUBLIC_BOOKING_SERVICE_URL} from '$env/static/public';
+	import {PUBLIC_BOOKING_SERVICE_URL} from '#lib/kit/env.js';
 	import BleepGrid from './components/BleepGrid.svelte';
 	import SaleHeader from './components/SaleHeader.svelte';
 	import MintDialog from './components/MintDialog.svelte';
