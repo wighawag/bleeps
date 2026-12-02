@@ -1,9 +1,9 @@
 <script lang="ts">
-	import {route} from '$lib';
-	import BleepTile from '$lib/bleeps/BleepTile.svelte';
-	import {instrumentRows, isOwned} from '$lib/bleeps/grid';
-	import {colorFromId} from '$lib/melodies/notes';
-	import type {PlayerState} from '$lib/bleeps/player';
+	import {route} from '#lib';
+	import BleepTile from '#lib/bleeps/BleepTile.svelte';
+	import {instrumentRows, isOwned} from '#lib/bleeps/grid.js';
+	import {colorFromId} from '#lib/melodies/notes.js';
+	import type {PlayerState} from '#lib/bleeps/player.js';
 
 	type Props = {
 		/** The owners table, as the view merged it (chain read + pending mints). */

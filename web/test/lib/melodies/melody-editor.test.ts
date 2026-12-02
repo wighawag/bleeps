@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {get, writable} from 'svelte/store';
-import {emptyMelody, type MelodyInfo} from '$lib/melodies/melody';
+import {emptyMelody, type MelodyInfo} from '#lib/melodies/melody.js';
 import {
 	DEFAULT_GEOMETRY,
 	canvasSize,
@@ -10,7 +10,7 @@ import {
 	slotWidth,
 	toCanvas,
 	volumeColor,
-} from '$lib/melodies/melody-editor';
+} from '#lib/melodies/melody-editor.js';
 
 const {volumeHeight, middleGap, slotHeight} = DEFAULT_GEOMETRY;
 

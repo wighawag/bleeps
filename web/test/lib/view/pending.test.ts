@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {mergePendingMelodies, pendingMelodiesFrom} from '$lib/view/index';
+import {mergePendingMelodies, pendingMelodiesFrom} from '#lib/view/index.js';
 
 function op(overrides: Record<string, unknown> = {}) {
 	return {

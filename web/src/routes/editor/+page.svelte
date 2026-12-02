@@ -1,27 +1,27 @@
 <script lang="ts">
 	import {writable} from 'svelte/store';
-	import DefaultHead from '$lib/metadata/DefaultHead.svelte';
-	import {Button} from '$lib/shadcn/ui/button';
-	import {Input} from '$lib/shadcn/ui/input';
-	import {Spinner} from '$lib/shadcn/ui/spinner';
+	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
+	import {Input} from '#lib/shadcn/ui/input/index.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
 	import AlertCircleIcon from '@lucide/svelte/icons/alert-circle';
 	import Share2Icon from '@lucide/svelte/icons/share-2';
 	import {toast} from 'svelte-sonner';
-	import {getAppContext} from '$lib';
+	import {getAppContext} from '#lib';
 	import MusicIcon from '@lucide/svelte/icons/music';
-	import MelodyCanvas from '$lib/melodies/MelodyCanvas.svelte';
+	import MelodyCanvas from '#lib/melodies/MelodyCanvas.svelte';
 	import {
 		DEFAULT_SPEED,
 		defaultMelody,
 		encodeMelodyToString,
-	} from '$lib/melodies/melody';
-	import {instrumentName} from '$lib/melodies/notes';
-	import {createMelodyEditor} from '$lib/melodies/melody-editor';
+	} from '#lib/melodies/melody.js';
+	import {instrumentName} from '#lib/melodies/notes.js';
+	import {createMelodyEditor} from '#lib/melodies/melody-editor.js';
 	import {createMelodyPreview} from './lib/preview';
 	import {melodyFromHash} from './lib/share-link';
 	import {createMintFlow} from './lib/mint-flow';
 	import MintMelodyDialog from './components/MintMelodyDialog.svelte';
-	import RequiresMelodies from '$lib/melodies/RequiresMelodies.svelte';
+	import RequiresMelodies from '#lib/melodies/RequiresMelodies.svelte';
 
 	const context = getAppContext();
 	const {publicClient, deployments, account, accountCannotSend, errorDetails} =

@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from 'vitest';
 import {get} from 'svelte/store';
-import {createBleepPlayer, type AudioLike} from '$lib/bleeps/player';
-import type {BleepSound} from '$lib/bleeps/sound';
+import {createBleepPlayer, type AudioLike} from '#lib/bleeps/player.js';
+import type {BleepSound} from '#lib/bleeps/sound.js';
 
 function soundFor(id: number): BleepSound {
 	return {

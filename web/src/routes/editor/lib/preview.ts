@@ -7,10 +7,10 @@ import {
 	type Hex,
 	type PublicClient,
 } from 'viem';
-import type {TypedDeployments} from '$lib/core/connection/types';
-import {encodeMelodyToChainData, type MelodyInfo} from '$lib/melodies/melody';
-import {parseTokenURI} from '$lib/bleeps/metadata';
-import {melodyRenderer} from '$lib/melodies/deployment';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
+import {encodeMelodyToChainData, type MelodyInfo} from '#lib/melodies/melody.js';
+import {parseTokenURI} from '#lib/bleeps/metadata.js';
+import {melodyRenderer} from '#lib/melodies/deployment.js';
 
 /**
  * What the melody sounds like, according to the chain.

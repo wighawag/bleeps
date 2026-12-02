@@ -1,10 +1,10 @@
 <script lang="ts">
-	import DefaultHead from '$lib/metadata/DefaultHead.svelte';
-	import {getAppContext} from '$lib';
-	import MelodyList from '$lib/melodies/MelodyList.svelte';
-	import {createMelodyIndex} from '$lib/melodies/index';
+	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
+	import {getAppContext} from '#lib';
+	import MelodyList from '#lib/melodies/MelodyList.svelte';
+	import {createMelodyIndex} from '#lib/melodies/index/index.js';
 	import {createMelodyList} from './lib/list';
-	import RequiresMelodies from '$lib/melodies/RequiresMelodies.svelte';
+	import RequiresMelodies from '#lib/melodies/RequiresMelodies.svelte';
 
 	const {viewState} = getAppContext();
 

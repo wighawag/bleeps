@@ -97,16 +97,16 @@ src/
 
 ```typescript
 // Shared libraries
-import {createOnchainState} from '$lib/onchain/onchain-state';
-import {getUserContext} from '$lib/context';
+import {createOnchainState} from '#lib/onchain/onchain-state';
+import {getUserContext} from '#lib/context/index.js';
 
 // UI components (namespace imports for shadcn)
-import * as Card from '$lib/shadcn/ui/card';
-import {Button} from '$lib/shadcn/ui/button';
+import * as Card from '#lib/shadcn/ui/card/index.js';
+import {Button} from '#lib/shadcn/ui/button/index.js';
 
 // App UI components
-import {Navbar} from '$lib/ui/navbar';
-import {PendingOperationBanner} from '$lib/ui/pending-operation';
+import {Navbar} from '#lib/ui/navbar/index.js';
+import {PendingOperationBanner} from '#lib/ui/pending-operation/index.js';
 
 // Route-local components
 import FeatureComponent from './components/FeatureComponent.svelte';
@@ -204,9 +204,9 @@ export async function createContext() {
 ```typescript
 // routes/+layout.svelte
 <script lang="ts">
-  import {createContext} from '$lib/context/index.js';
-  import Context from '$lib/context/Context.svelte';
-  import InitError from '$lib/context/InitError.svelte';
+  import {createContext} from '#lib/context/index.js';
+  import Context from '#lib/context/Context.svelte';
+  import InitError from '#lib/context/InitError.svelte';
 
   let {children} = $props();
 
@@ -228,7 +228,7 @@ export async function createContext() {
 ```typescript
 // In a component
 <script lang="ts">
-  import { getUserContext } from '$lib/context';
+  import { getUserContext } from '#lib/context/index.js';
 
   const { connection, transaction } = getUserContext();
 </script>
@@ -239,22 +239,22 @@ export async function createContext() {
 **shadcn components** - Use namespace imports:
 
 ```typescript
-import * as Card from '$lib/shadcn/ui/card';
-import {Button} from '$lib/shadcn/ui/button';
+import * as Card from '#lib/shadcn/ui/card/index.js';
+import {Button} from '#lib/shadcn/ui/button/index.js';
 ```
 
 **Domain UI components** - Direct imports:
 
 ```typescript
-import {EthereumButton} from '$lib/core/ui/ethereum';
-import {FaucetButton} from '$lib/core/ui/faucet';
+import {EthereumButton} from '#lib/core/ui/ethereum';
+import {FaucetButton} from '#lib/core/ui/faucet/index.js';
 ```
 
 **App UI components** - Named imports:
 
 ```typescript
-import {Navbar} from '$lib/ui/navbar';
-import {PendingOperationBanner} from '$lib/ui/pending-operation';
+import {Navbar} from '#lib/ui/navbar/index.js';
+import {PendingOperationBanner} from '#lib/ui/pending-operation/index.js';
 ```
 
 ### TypeScript Conventions
@@ -403,11 +403,11 @@ These are stripped in production builds.
 
 ### Debug Components
 
-Debug UI components are in `$lib/ui/debug/` and only rendered in development:
+Debug UI components are in `#lib/ui/debug/` and only rendered in development:
 
 ```typescript
 <script lang="ts">
-  import { DebugPanel } from '$lib/ui/debug';
+  import { DebugPanel } from '#lib/ui/debug/index.js';
   import { dev } from '$app/environment';
 </script>
 

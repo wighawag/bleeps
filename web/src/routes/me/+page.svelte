@@ -1,14 +1,14 @@
 <script lang="ts">
-	import DefaultHead from '$lib/metadata/DefaultHead.svelte';
-	import {getAppContext, route} from '$lib';
-	import BleepTile from '$lib/bleeps/BleepTile.svelte';
-	import MelodyList from '$lib/melodies/MelodyList.svelte';
-	import {Button} from '$lib/shadcn/ui/button';
-	import {Spinner} from '$lib/shadcn/ui/spinner';
-	import {createMelodyIndex} from '$lib/melodies/index';
+	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
+	import {getAppContext, route} from '#lib';
+	import BleepTile from '#lib/bleeps/BleepTile.svelte';
+	import MelodyList from '#lib/melodies/MelodyList.svelte';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
+	import {createMelodyIndex} from '#lib/melodies/index/index.js';
 	import {createMelodyList} from '../melodies/lib/list';
-	import {isOwned} from '$lib/bleeps/grid';
-	import {HAS_MELODIES} from '$lib/navigation';
+	import {isOwned} from '#lib/bleeps/grid.js';
+	import {HAS_MELODIES} from '#lib/navigation.js';
 
 	const {viewState, account, connection} = getAppContext();
 

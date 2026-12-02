@@ -1,6 +1,6 @@
 <script lang="ts">
-	import MandalaIcon from '$lib/icons/MandalaIcon.svelte';
-	import DiscordIcon from '$lib/icons/DiscordIcon.svelte';
+	import MandalaIcon from '#lib/icons/MandalaIcon.svelte';
+	import DiscordIcon from '#lib/icons/DiscordIcon.svelte';
 	import {saleCountdown} from './countdown';
 
 	type Props = {

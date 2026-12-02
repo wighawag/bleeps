@@ -2,25 +2,25 @@ import {get} from 'svelte/store';
 import {
 	InsufficientFundsError,
 	isUserRejectionError,
-} from '$lib/core/transaction';
+} from '#lib/core/transaction/index.js';
 import {
 	txErrorDetails,
 	txErrorSummary,
-} from '$lib/core/transaction/tx-error-summary';
-import type {Context} from '$lib/context/types';
-import type {SaleDeployment} from '$lib/sale/deployment';
+} from '#lib/core/transaction/tx-error-summary.js';
+import type {Context} from '#lib/context/types.js';
+import type {SaleDeployment} from '#lib/sale/deployment.js';
 import {
 	bookingSignature,
 	isUsablePass,
 	passProof,
 	salePassSignature,
 	type SalePass,
-} from '$lib/sale/passes';
+} from '#lib/sale/passes.js';
 import {
 	BookingRefusedError,
 	type BookingClient,
 	type BookingSubmission,
-} from '$lib/sale/booking';
+} from '#lib/sale/booking.js';
 
 export type MintBleepResult =
 	| {status: 'submitted'}

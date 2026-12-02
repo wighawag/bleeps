@@ -1,5 +1,5 @@
 import {writable, type Readable} from 'svelte/store';
-import type {MelodyInfo} from '$lib/melodies/melody';
+import type {MelodyInfo} from '#lib/melodies/melody.js';
 import {mintMelody, type MintMelodyDeps} from './mintMelody';
 import type {MintProblem} from './mint-problem';
 

@@ -8,7 +8,7 @@ import {
 	SLOT_COUNT,
 	emptyMelody,
 	encodeMelodyToString,
-} from '$lib/melodies/melody';
+} from '#lib/melodies/melody.js';
 
 describe('melodyFromHash', () => {
 	it('reports nothing in an empty hash', () => {

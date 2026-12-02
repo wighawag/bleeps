@@ -1,6 +1,6 @@
 import type {PublicClient} from 'viem';
-import type {TypedDeployments} from '$lib/core/connection/types';
-import {parseTokenURI} from '$lib/bleeps/metadata';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
+import {parseTokenURI} from '#lib/bleeps/metadata.js';
 
 /**
  * A Bleep's own sound, as the contract renders it.

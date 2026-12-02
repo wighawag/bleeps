@@ -11,7 +11,7 @@
  * that is what the rest of the app uses, and the melody data is already decoded
  * into slots so a consumer never touches `data1`/`data2`.
  */
-import type {MelodyInfo} from '$lib/melodies/melody';
+import type {MelodyInfo} from '#lib/melodies/melody.js';
 
 export type IndexedMelody = {
 	/** The token id, as a decimal string. */

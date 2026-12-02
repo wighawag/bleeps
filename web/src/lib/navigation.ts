@@ -1,5 +1,5 @@
-import initialDeployments from '$lib/deployments';
-import {hasMelodies} from '$lib/melodies/deployment';
+import initialDeployments from '#lib/deployments.js';
+import {hasMelodies} from '#lib/melodies/deployment.js';
 
 /**
  * Where this build of the site can go.

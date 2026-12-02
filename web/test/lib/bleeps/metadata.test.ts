@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {parseTokenURI} from '$lib/bleeps/metadata';
+import {parseTokenURI} from '#lib/bleeps/metadata.js';
 
 const uri = (payload: string) => `data:application/json,${payload}`;
 

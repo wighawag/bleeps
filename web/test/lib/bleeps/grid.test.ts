@@ -6,7 +6,7 @@ import {
 	instrumentRows,
 	isOwned,
 	isValidBleepId,
-} from '$lib/bleeps/grid';
+} from '#lib/bleeps/grid.js';
 
 const OWNER = '0x1111111111111111111111111111111111111111';
 const ZERO = '0x0000000000000000000000000000000000000000';

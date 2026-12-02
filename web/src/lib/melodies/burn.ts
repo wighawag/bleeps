@@ -2,12 +2,12 @@ import {get} from 'svelte/store';
 import {
 	InsufficientFundsError,
 	isUserRejectionError,
-} from '$lib/core/transaction';
+} from '#lib/core/transaction/index.js';
 import {
 	txErrorDetails,
 	txErrorSummary,
-} from '$lib/core/transaction/tx-error-summary';
-import type {Context} from '$lib/context/types';
+} from '#lib/core/transaction/tx-error-summary.js';
+import type {Context} from '#lib/context/types.js';
 import {melodyToken} from './deployment';
 import type {IndexedMelody} from './index';
 

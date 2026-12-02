@@ -1,4 +1,4 @@
-import type {TypedDeployments} from '$lib/core/connection/types';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 import type {SalePassLeaf} from 'bleeps-common';
 
 /**

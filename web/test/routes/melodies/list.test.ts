@@ -1,6 +1,6 @@
 import {describe, expect, it, vi, beforeEach} from 'vitest';
 import {get} from 'svelte/store';
-import type {MelodyIndex} from '$lib/melodies/index';
+import type {MelodyIndex} from '#lib/melodies/index/index.js';
 
 // `dev` decides whether the no-index message names an environment variable, so
 // the test drives it rather than inheriting whatever vitest's mode implies.

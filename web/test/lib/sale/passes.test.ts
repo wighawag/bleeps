@@ -12,7 +12,7 @@ import {
 	passTree,
 	resolveSalePass,
 	salePassSignature,
-} from '$lib/sale/passes';
+} from '#lib/sale/passes.js';
 
 const ACCOUNT = '0x1111111111111111111111111111111111111111';
 const STRANGER = '0x2222222222222222222222222222222222222222';

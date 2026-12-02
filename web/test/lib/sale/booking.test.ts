@@ -5,7 +5,7 @@ import {
 	createBookingClient,
 	isBookingLive,
 	type Booking,
-} from '$lib/sale/booking';
+} from '#lib/sale/booking.js';
 
 const NOW = 1_000_000;
 

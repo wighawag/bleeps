@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {saleCountdown, time2text} from '$lib/sale/countdown';
+import {saleCountdown, time2text} from '#lib/sale/countdown.js';
 
 describe('time2text', () => {
 	// The pre-template site's wording, kept as it was

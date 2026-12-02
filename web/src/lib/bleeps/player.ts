@@ -1,5 +1,5 @@
 import {writable, type Readable} from 'svelte/store';
-import type {BleepSound} from '$lib/bleeps/sound';
+import type {BleepSound} from '#lib/bleeps/sound.js';
 
 /**
  * What is playing, or being waited for.

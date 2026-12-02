@@ -1,4 +1,4 @@
-import {truncateHex} from '$lib/core/utils/format/hex';
+import {truncateHex} from '#lib/core/utils/format/hex.js';
 
 /**
  * How many characters the owner line on a tile can hold before it runs into the

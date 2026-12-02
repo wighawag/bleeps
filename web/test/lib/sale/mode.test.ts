@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {bleepsMode, idsForSale, isCreatorReserved} from '$lib/sale/mode';
-import {NUM_BLEEPS} from '$lib/onchain/state';
+import {bleepsMode, idsForSale, isCreatorReserved} from '#lib/sale/mode.js';
+import {NUM_BLEEPS} from '#lib/onchain/state.js';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
 const SOMEBODY = '0x1111111111111111111111111111111111111111';

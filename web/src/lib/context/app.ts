@@ -1,10 +1,10 @@
 import {
 	createOnchainState,
 	type OnchainStateStore,
-} from '$lib/onchain/state.js';
-import {createViewState, type ViewStateStore} from '$lib/view/index.js';
-import {saleDeployment} from '$lib/sale/deployment.js';
-import type {TypedDeployments} from '$lib/deployments-store.js';
+} from '#lib/onchain/state.js';
+import {createViewState, type ViewStateStore} from '#lib/view/index.js';
+import {saleDeployment} from '#lib/sale/deployment.js';
+import type {TypedDeployments} from '#lib/deployments-store.js';
 import type {CoreServices} from './core.js';
 
 /**
@@ -27,8 +27,8 @@ import type {CoreServices} from './core.js';
  * health then need the app's chain reads. Two passes in one direction, rather
  * than a cycle. See the injection point in `core.ts`.
  *
- * REACHED THROUGH THE `$app-specific` ALIAS, never by path (see svelte.config.js).
- * The framework imports `$app-specific`, so an app whose half lives elsewhere (a
+ * REACHED THROUGH THE `#app-specific` ALIAS, never by path (see svelte.config.js).
+ * The framework imports `#app-specific`, so an app whose half lives elsewhere (a
  * game keeps it beside its own code) points the alias there and no framework
  * file is edited. What the alias must provide is what this module exports:
  * `createAppContext`, `AppMembers`, `operationScope` and `MAIN_PAGE`.
@@ -68,7 +68,7 @@ export function createAppContext(core: CoreServices): AppMembers {
  * the navbar's link (`name`) and the home page's button (`homeLink`), both to
  * `route`. Here it is the Bleeps page (this app's navbar and home page are
  * its own, and name it themselves). A descendant renames or moves its main
- * page HERE, in its own `$app-specific` module, and edits no shared file. The
+ * page HERE, in its own `#app-specific` module, and edits no shared file. The
  * e2e suites name the same page in `MAIN_PAGE` of `web/e2e/routes.ts`; a
  * descendant changes both.
  */
@@ -80,7 +80,7 @@ export const MAIN_PAGE = {
 
 /**
  * What this app adds to the app context. `Context` (see `./types.ts`) is the
- * framework's members plus these, read through `$app-specific`, so the framework
+ * framework's members plus these, read through `#app-specific`, so the framework
  * names no type of this app's.
  *
  * Core reads `onchainState` for refreshes and RPC health, and states what it

@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
-import {HAS_MELODIES, NAV_LINKS} from '$lib/navigation';
-import {hasMelodies} from '$lib/melodies/deployment';
-import deployments from '$lib/deployments';
+import {HAS_MELODIES, NAV_LINKS} from '#lib/navigation.js';
+import {hasMelodies} from '#lib/melodies/deployment.js';
+import deployments from '#lib/deployments.js';
 
 /**
  * The tabs are a fact about the build, not a preference: a deployment with
