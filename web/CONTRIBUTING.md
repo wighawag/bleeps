@@ -16,7 +16,7 @@ This guide covers the architecture, patterns, and conventions for contributing t
 
 ### Tech Stack
 
-- **Framework**: SvelteKit 2 with Svelte 5
+- **Framework**: SvelteKit 3 with Svelte 5
 - **Styling**: Tailwind CSS 4
 - **UI Components**: shadcn-svelte
 - **State Management**: Svelte stores + custom store factories
