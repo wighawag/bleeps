@@ -1,44 +1,15 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
-	// The generated include list covers src/ and test/ but NOT e2e/, so the e2e
-	// suite was never type-checked. It rotted unnoticed: the connectedPage fixture
-	// referenced an `input` that was never declared, which would have thrown
-	// ReferenceError the moment that branch ran. TypeScript does not MERGE
-	// include, so the generated entries are repeated here verbatim; keep them in
-	// step with .svelte-kit/tsconfig.json if SvelteKit changes them.
-	"include": [
-		".svelte-kit/ambient.d.ts",
-		".svelte-kit/env.d.ts",
-		".svelte-kit/non-ambient.d.ts",
-		".svelte-kit/types/**/$types.d.ts",
-		"vite.config.js",
-		"vite.config.ts",
-		"src/**/*.js",
-		"src/**/*.ts",
-		"src/**/*.svelte",
-		"test/**/*.js",
-		"test/**/*.ts",
-		"test/**/*.svelte",
-		"tests/**/*.js",
-		"tests/**/*.ts",
-		"tests/**/*.svelte",
-		"e2e/**/*.ts",
-		"playwright.config.ts"
-	],
+	"extends": "$app/tsconfig",
 	"compilerOptions": {
-		"allowJs": true,
-		"checkJs": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"resolveJsonModule": true,
-		"skipLibCheck": true,
 		"sourceMap": true,
-		"strict": true,
-		"moduleResolution": "bundler"
-	}
-	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
-	// except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
-	//
-	// If you want to overwrite includes/excludes, make sure to copy over the relevant includes/excludes
-	// from the referenced tsconfig.json - TypeScript does not merge them in
+		"strict": true
+	},
+	// e2e/ added to the stem's include, so the e2e suite is type-checked too. It
+	// rotted unnoticed before it was: the connectedPage fixture referenced an
+	// `input` that was never declared, which would have thrown ReferenceError
+	// the moment that branch ran.
+	"include": ["src", "test", "e2e", "*"],
+	// the worker has its own project (src/service-worker/tsconfig.json), under
+	// the webworker lib, and `check` type-checks it with `tsc -p`
+	"exclude": ["src/service-worker"]
 }

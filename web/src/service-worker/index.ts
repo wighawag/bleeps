@@ -1,11 +1,9 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-/// <reference types="../../.svelte-kit/ambient.d.ts" />
-
-import {build, version, prerendered, files} from '$service-worker';
+import {version} from '$app/env';
+import {assets, immutable, prerendered} from '$app/manifest';
+import {asset, resolve} from '$app/paths';
+import {cachedResponse} from './cached';
 import {createFetchAndUpdateCache} from './fetch-and-update-cache';
+import {isPrecached} from './precache';
 import {
 	askClient,
 	clientForNotification,
@@ -41,9 +39,18 @@ const NOTIFICATION_ICON = swFolder + 'pwa/favicon-512.png';
 
 let ASSETS: string[] = [];
 if (OFFLINE_CACHE === 'all') {
-	ASSETS = build
-		.concat(prerendered)
-		.concat(files.filter((v) => v.indexOf('pwa/') === -1));
+	// `$app/manifest`'s paths are relative to the base; `resolve()` and
+	// `asset()` prefix it, which in the worker is derived from the worker's own
+	// URL, so the precache stays under a base unknown at build time (an IPFS
+	// CID). `immutable`'s paths are plain strings, which `resolve()`'s generated
+	// route types refuse, hence the cast.
+	ASSETS = [
+		...immutable.map(({path}) => resolve(path as any)),
+		...prerendered.map(({path}) => resolve(path)),
+		...assets
+			.filter(({path}) => isPrecached(path))
+			.map(({path}) => asset(path)),
+	];
 }
 // NOTE: could support more cache option than just 'all;
 
@@ -175,7 +182,11 @@ async function getResponse(event: FetchEvent): Promise<Response> {
 	//  that is, if query param are used as config
 	//  we could then do: const normalizedUrl = normalizeUrl(event.request.url);
 	const keepAlive: KeepAlive = (promise) => event.waitUntil(promise);
-	const response = await caches.match(request).then((cache) => {
+	const response = await cachedResponse(
+		caches,
+		request,
+		sw.location.origin,
+	).then((cache) => {
 		// The order matters !
 		const patterns = [onlineFirst, onlineOnly, cacheFirst, cacheOnly];
 

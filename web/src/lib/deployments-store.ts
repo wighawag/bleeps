@@ -106,7 +106,7 @@ export type DeploymentsStore = Readable<TypedDeployments> & {
  * MODULE SCOPE, deliberately, unlike the app's runtime state.
  *
  * What this holds is a BUILD CONSTANT: the addresses and chain that
- * `#lib/deployments.js` was generated with. It is not per-account, per-page or
+ * `#lib/deployments` was generated with. It is not per-account, per-page or
  * per-context state, nothing user-driven writes to it, and the only thing that
  * ever changes it is the Vite HMR hook at the bottom of this file, which is
  * dev-only and inherently module-scoped.
