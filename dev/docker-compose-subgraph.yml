@@ -29,7 +29,8 @@
 # `rm` can delete (measured, LD13 of jolly-roger's local dev plan).
 #
 # The network is called `localhost`, which must match the name generate.cjs
-# derives for chain 31337; a mismatch shows up as a subgraph that deploys and
+# derives for every local dev chain (31337, 1337 and every in-range id,
+# subgraph/chain-names.cjs); a mismatch shows up as a subgraph that deploys and
 # then indexes nothing.
 #
 # It points at PORT_NODE (8546), the node itself, NOT PORT_RPC (8545) where
