@@ -28,7 +28,7 @@
 		"as-soon": "^0.1.6",
 		"fs-extra": "^11.4.0",
 		"handlebars": "^4.7.9",
-		"ldenv": "^0.7.0",
+		"ldenv": "^0.8.1",
 		"prettier": "^3.9.6",
 		"wait-on": "^9.1.0"
 	}
