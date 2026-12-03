@@ -25,7 +25,7 @@
 	"scripts": {
 		"prepare": "pnpm build",
 		"dev": "tsc -w --preserveWatchOutput -p tsconfig.json",
-		"build": "tsc -p tsconfig.json",
+		"build": "ldenv tsc -p tsconfig.json",
 		"format": "prettier --write .",
 		"format:check": "prettier --check ."
 	}
