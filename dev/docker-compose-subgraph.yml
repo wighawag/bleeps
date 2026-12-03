@@ -56,8 +56,9 @@ services:
     # host's, so two checkouts' graph-nodes would collide. So graph-node is
     # started here, on the ports of dev/ports.env (compose interpolates them from
     # its environment, set by ldenv, else from `--env-file dev/ports.env`; each
-    # default equals that file's value), after the waits `start` does. `$$` is a
-    # `$` for the container's shell.
+    # default equals that file's value), after the waits `start` does, and
+    # without the image's empty GRAPH_NODE_CONFIG, which graph-node would read as
+    # a `--config` beside `--postgres-url` (`start` unsets it too).
     command:
       - bash
       - -c
@@ -65,6 +66,7 @@ services:
         wait_for 127.0.0.1:${PORT_IPFS:-5001} -t 120 &&
         wait_for 127.0.0.1:${PORT_POSTGRES:-5432} -t 120 &&
         sleep 5 &&
+        unset GRAPH_NODE_CONFIG &&
         exec graph-node
         --node-id default
         --postgres-url "postgresql://graph-node:let-me-in@127.0.0.1:${PORT_POSTGRES:-5432}/graph-node?sslmode=prefer"
