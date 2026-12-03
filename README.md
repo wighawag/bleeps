@@ -110,7 +110,9 @@ pnpm externals
 
 and then run `pnpm dev` to bring up the rest in watch mode.
 
-The external services do not outlive the shell that runs them: `pnpm externals` (`dev/externals.sh up`) brings its containers and their volumes down when it ends, whether by Ctrl-C, by its zellij pane being closed, or by `pnpm stop`. A graph-node left behind would otherwise keep polling whatever chain is next on port 8546. If containers were left over anyway (the shell was killed with SIGKILL, or the machine rebooted), `pnpm externals:down` or `pnpm stop` removes them. The compose project is named after the package (`name` in package.json; `COMPOSE_PROJECT_NAME` overrides it). Earlier versions used compose's default, `dev`, so containers left from those (named `dev-graph-node-1` and so on) are removed once with `COMPOSE_PROJECT_NAME=dev pnpm externals:down`, after checking that no other repo's indexer runs under that name.
+The external services do not outlive the shell that runs them: `pnpm externals` (`dev/externals.sh up`) brings its containers and their volumes down when it ends, whether by Ctrl-C, by its zellij pane being closed, or by `pnpm stop`. A graph-node left behind would otherwise keep polling whatever chain is next on the node's port (`PORT_NODE`, 8546). If containers were left over anyway (the shell was killed with SIGKILL, or the machine rebooted), `pnpm externals:down` or `pnpm stop` removes them. The compose project is named after the package (`name` in package.json), or under localup after the checkout's session (`DEV_SESSION`), so two checkouts never share containers; `COMPOSE_PROJECT_NAME` overrides both. Earlier versions used compose's default, `dev`, so containers left from those (named `dev-graph-node-1` and so on) are removed once with `COMPOSE_PROJECT_NAME=dev pnpm externals:down`, after checking that no other repo's indexer runs under that name.
+
+The sale's booking service (the "booking service" pane, `wrangler dev` on `PORT_BOOKING`, through `booking-service/wrangler-dev.cjs`) keeps its Durable Objects in `booking-service/.wrangler/state`, or, under localup, in the start's state directory under the sale's address (`$STATE_DIR/booking/<sale address>/`): a persistent start keeps the bookings, a redeployed sale and a fresh start begin with none.
 
 You can also always run them individually
 
@@ -232,7 +234,7 @@ This kills the zellij session of `pnpm start` and brings the container services 
 <br/><br/>
 
 `pnpm externals`
-This spawn container services (via `dev/externals.sh` and `dev/compose.sh`, docker or podman): an IPFS node, postgres and a subgraph node. It wipes them first and brings them down when it exits.
+This spawn container services (via `dev/externals.sh` and `dev/compose.sh`, docker or podman): an IPFS node, postgres and a subgraph node. It wipes them first and brings them down when it exits. It runs through the `subgraph` package's ldenv, so graph-node, ipfs and postgres take their ports from `dev/ports.env` (`PORT_GRAPH_HTTP` 8000, `PORT_GRAPH_ADMIN` 8020, `PORT_GRAPH_INDEX_NODE` 8030, `PORT_GRAPH_METRICS` 8040, `PORT_IPFS` 5001, `PORT_POSTGRES` 5432), or from localup's allocation; under localup it still wipes them at each start, a persistent chain included (graph-node indexes it again from block 0).
 <br/><br/>
 
 `pnpm externals:down`
@@ -249,7 +251,7 @@ It will spawn everything needed to get started, external services, a web server,
 
 ## where env variables come from
 
-Each package that runs ldenv (`contracts`, `web`, `subgraph`, `booking-service`) loads its own `.env` files with [ldenv](https://github.com/wighawag/ldenv) (0.8) and declares the root as its base (`LDENV_BASE_FOLDER=..`), so the root's `.env` files fill in what the package does not set, kind by kind: root `.env` < package `.env` < the package's `LDENV_EXTRA_FILES` (`dev/ports.env`, then `.localup/env`) < root `.env.local` < package `.env.local` < root `.env.<mode>` < package `.env.<mode>` (then the `.local` of each mode) < your shell. The root `.env` holds the shared defaults (the subgraph's `SUBGRAPH_NAME`, `GRAPH_*`, `IPFS_URL`); put your own values in the root `.env.local` or `.env.<mode>.local`. The root's scripts only forward, with `ldrun` (the same command line as ldenv, loading no file), so a command gives the same values from the root as inside its package.
+Each package that runs ldenv (`contracts`, `web`, `subgraph`, `booking-service`) loads its own `.env` files with [ldenv](https://github.com/wighawag/ldenv) (0.8) and declares the root as its base (`LDENV_BASE_FOLDER=..`), so the root's `.env` files fill in what the package does not set, kind by kind: root `.env` < package `.env` < the package's `LDENV_EXTRA_FILES` (`dev/ports.env`, then `.localup/env`) < root `.env.local` < package `.env.local` < root `.env.<mode>` < package `.env.<mode>` (then the `.local` of each mode) < your shell. The root `.env` holds the shared defaults (the subgraph's `SUBGRAPH_NAME`, `GRAPH_*`, `IPFS_URL`, written from the ports of `dev/ports.env`); put your own values in the root `.env.local` or `.env.<mode>.local`. The root's scripts only forward, with `ldrun` (the same command line as ldenv, loading no file), so a command gives the same values from the root as inside its package.
 
 ## env variables required for full deployment
 
