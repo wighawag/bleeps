@@ -247,6 +247,10 @@ This assume external service run. It will spawn a web server, watch/build the co
 It will spawn everything needed to get started, external services, a web server, watch/build the common library, the web app, the contracts and the subgraph. It will also seed the contracts with some data.
 <br/><br/>
 
+## where env variables come from
+
+Each package (`contracts`, `web`, `subgraph`, `booking-service`, `common-lib`) loads its own `.env` files with [ldenv](https://github.com/wighawag/ldenv) (0.8) and declares the root as its base (`LDENV_BASE_FOLDER=..`), so the root's `.env` files fill in what the package does not set, kind by kind: root `.env` < package `.env` < the package's `LDENV_EXTRA_FILES` (`dev/ports.env`, then `.localup/env`) < root `.env.local` < package `.env.local` < root `.env.<mode>` < package `.env.<mode>` (then the `.local` of each mode) < your shell. The root `.env` holds the shared defaults (the subgraph's `SUBGRAPH_NAME`, `GRAPH_*`, `IPFS_URL`); put your own values in the root `.env.local` or `.env.<mode>.local`. The root's scripts only forward, with `ldrun` (the same command line as ldenv, loading no file), so a command gives the same values from the root as inside its package.
+
 ## env variables required for full deployment
 
 You need to gather the following environment variables :
