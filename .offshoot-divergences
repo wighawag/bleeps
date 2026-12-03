@@ -60,7 +60,7 @@ contracts/test/js/utils/index.ts                           the fixtures deploy B
 
 # The web package
 web/.env                                                   the melody indexer's and the booking service's URLs
-web/.env.localhost                                         the local chain's URL handed to the wallet, in the notation the app resolves; the booking service's URL on PORT_BOOKING
+web/.env.localhost                                         the local chain's URL handed to the wallet, in the notation the app resolves; the booking service's URL on PORT_BOOKING; the melody index's subgraph URL in the same notation, graph-node's port marked dev-ports: fixed until LD13
 web/package.json                                           Bleeps' name and the common library
 web/tsconfig.json                                          the e2e suite type-checked too: e2e/ added to the stem's include
 web/playwright.config.ts                                   workers capped locally: Bleeps reads the one node far harder than the demo; the editor's on-chain renders run alone, after the rest
