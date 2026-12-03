@@ -23,18 +23,8 @@ if (!fs.existsSync(pathArg)) {
 	process.exit(1);
 }
 
-/**
- * graph-node's name for each chain we deploy to.
- *
- * A local chain is `localhost`, which must match the network name graph-node is
- * started with (see dev/docker-compose-subgraph.yml).
- */
-const chainNames = {
-	1: 'mainnet',
-	11155111: 'sepolia',
-	1337: 'localhost',
-	31337: 'localhost',
-};
+// graph-node's name for each chain (localhost for every local dev chain)
+const {chainNameOf} = require('./chain-names.cjs');
 
 function readChainId(directory) {
 	// rocketh writes `.chain`; older hardhat-deploy deployments have `.chainId`,
@@ -54,10 +44,10 @@ const stat = fs.statSync(pathArg);
 let contractsInfo;
 if (stat.isDirectory()) {
 	const chainId = readChainId(pathArg);
-	const chainName = chainNames[chainId];
+	const chainName = chainNameOf(chainId);
 	if (!chainName) {
 		throw new Error(
-			`chainId ${chainId} not known, add it to chainNames in generate.cjs`,
+			`chainId ${chainId} not known, add it to chainNames in chain-names.cjs`,
 		);
 	}
 
@@ -83,10 +73,10 @@ if (stat.isDirectory()) {
 	const contractsInfoFile = JSON.parse(fs.readFileSync(pathArg, 'utf-8'));
 	const chainId =
 		contractsInfoFile.chainId || contractsInfoFile.chain.id.toString();
-	const chainName = chainNames[chainId];
+	const chainName = chainNameOf(chainId);
 	if (!chainName) {
 		throw new Error(
-			`chainId ${chainId} not known, add it to chainNames in generate.cjs`,
+			`chainId ${chainId} not known, add it to chainNames in chain-names.cjs`,
 		);
 	}
 	console.log({file: pathArg, chainId, chainName});
