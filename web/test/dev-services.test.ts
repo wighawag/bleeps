@@ -87,6 +87,17 @@ describe('the booking service', () => {
 	});
 });
 
+describe("the booking service's finality", async () => {
+	const {defaultFinality} = await import('../../booking-service/src/finality');
+
+	it('waits 2 blocks on every local dev chain, an in-range id included', () => {
+		expect(defaultFinality('31337')).toBe(2);
+		expect(defaultFinality('313370029089326')).toBe(2);
+		expect(defaultFinality('1337')).toBe(3);
+		expect(defaultFinality('11155111')).toBe(12);
+	});
+});
+
 describe('the subgraph', () => {
 	const {chainNameOf} = require(ROOT + 'subgraph/chain-names.cjs');
 
