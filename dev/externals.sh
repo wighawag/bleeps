@@ -6,10 +6,16 @@
 #                           ends it (Ctrl-C, the pane closing, `pnpm stop`,
 #                           compose exiting) brings the containers down again
 #   dev/externals.sh down   stop and remove the containers and their volumes
+#   dev/externals.sh project print the compose project's name
 #
-# Why `up` cleans up after itself: graph-node polls the chain on 127.0.0.1:8546
+# `pnpm externals` runs `up` through the subgraph package's ldenv, which sets
+# the ports of dev/ports.env (and localup's, from .localup/env) in the process
+# environment, where compose reads them first; `--env-file dev/ports.env` gives
+# the same defaults when it runs without ldenv (`down`, from `pnpm stop`).
+#
+# Why `up` cleans up after itself: graph-node polls the node (PORT_NODE)
 # forever. A container left behind keeps polling whatever chain is there next,
-# often another project's node, and keeps 5001 and 5432 taken. Killing the
+# often another project's node, and keeps its ports taken. Killing the
 # zellij session only kills the pane's processes, so the containers have to be
 # brought down from inside the pane, on the way out.
 #
@@ -26,9 +32,12 @@
 # compose project, since the containers are the project's, in a fixed per-user
 # directory so that every shell finds it whatever its environment.
 #
-# The compose project is named after the package (`name` in package.json), not
-# compose's default, the folder of the compose file: that is `dev` in every repo
-# laid out like this one, and `down -v` would remove another repo's indexer.
+# The compose project is named after localup's session when there is one
+# (DEV_SESSION from the environment, else from .localup/env, as dev/session.mjs
+# reads it: one per checkout, so two checkouts never share containers or
+# volumes), else after the package (`name` in package.json), not compose's
+# default, the folder of the compose file: that is `dev` in every repo laid out
+# like this one, and `down -v` would remove another repo's indexer.
 # COMPOSE_PROJECT_NAME still overrides it.
 #
 # `down` succeeds when no container runtime is installed (nothing can be
@@ -41,7 +50,11 @@ package_name="$(node -p "require('./package.json').name" 2>/dev/null)" ||
 	package_name="$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n 1)"
 # Compose accepts lower-case letters, digits, dashes and underscores, starting
 # with a letter or digit (so `@scope/pkg` becomes `scope-pkg`).
-default_project="$(printf '%s' "$package_name" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_-' '-' | sed 's/^[^a-z0-9]*//')"
+session="${DEV_SESSION:-}"
+if [ -z "$session" ] && [ -f .localup/env ]; then
+	session="$(sed -n 's/^DEV_SESSION=//p' .localup/env | head -n 1)"
+fi
+default_project="$(printf '%s' "${session:-$package_name}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_-' '-' | sed 's/^[^a-z0-9]*//')"
 default_project="${default_project:-externals}"
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-$default_project}"
 
@@ -56,7 +69,7 @@ else
 fi
 
 compose() {
-	./dev/compose.sh -f dev/docker-compose-subgraph.yml "$@"
+	./dev/compose.sh --env-file dev/ports.env -f dev/docker-compose-subgraph.yml "$@"
 }
 
 # Ask a running `up` of this project to stop, and wait (bounded) for it to exit.
@@ -144,8 +157,9 @@ up() {
 case "${1:-}" in
 up) up ;;
 down) down ;;
+project) printf '%s\n' "$COMPOSE_PROJECT_NAME" ;;
 *)
-	echo "usage: dev/externals.sh up|down" >&2
+	echo "usage: dev/externals.sh up|down|project" >&2
 	exit 2
 	;;
 esac
