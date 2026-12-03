@@ -2,18 +2,14 @@ import {createPublicClient, http, recoverMessageAddress, type PublicClient} from
 import type {Env} from './types';
 import {contracts, chainId} from './contracts.json';
 import {DO} from './DO';
+import {defaultFinality} from './finality';
 import {errorResponse, NotAuthorized} from './errors';
 import {createResponse} from './utils';
 
 const numPrivatePasses = contracts.BleepsInitialSale.linkedData.numPrivatePasses;
 const leaves = contracts.BleepsInitialSale.linkedData.leaves;
 
-let defaultFinality = 12;
-if (chainId === '1337') {
-	defaultFinality = 3;
-} else if (chainId === '31337') {
-	defaultFinality = 2;
-}
+const finality = defaultFinality(chainId);
 
 type BookingSubmission = {
 	address: string;
@@ -63,7 +59,7 @@ export class Bookings extends DO {
 	constructor(state: State, env: Env) {
 		super(state, env);
 		this.client = createPublicClient({transport: http(env.ETHEREUM_NODE)});
-		this.finality = env.FINALITY ? parseInt(env.FINALITY) : defaultFinality;
+		this.finality = env.FINALITY ? parseInt(env.FINALITY) : finality;
 	}
 
 	async book(path: string[], bookingSubmission: BookingSubmission): Promise<Response> {
