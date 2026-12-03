@@ -48,7 +48,9 @@ services:
       postgres_user: graph-node
       postgres_pass: let-me-in
       postgres_db: graph-node
+      # dev-ports: fixed, graph-node's own ports (LD13 moves them under localup)
       ipfs: '127.0.0.1:5001'
+      # dev-ports: fixed, the node's default port (LD13 takes it from PORT_NODE)
       ethereum: 'localhost:http://127.0.0.1:8546'
       GRAPH_LOG: info
 
