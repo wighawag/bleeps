@@ -50,10 +50,10 @@ dev/ports.env                                              the booking service's
 scripts/run-e2e-tests.sh                                   the e2e stack for Bleeps' services, its node's process group stopped whole
 
 # The contracts: Bleeps, frozen as deployed
-contracts/.env                                             the demo (Sepolia) deployment's variables, the faucet's
+contracts/.env                                             the demo (Sepolia) deployment's variables, the faucet's; ANVIL_ARGS mirror its `local` network (automine, every interface, a 50M block gas limit)
 contracts/.prettierignore                                  the frozen Solidity and the data snapshots are not reformatted
 contracts/hardhat.config.ts                                the compiler settings that reproduce the mainnet deployment (solc 0.8.9, its optimizer and evm version)
-contracts/package.json                                     Bleeps' names, OpenZeppelin as deployed, the common library, the bytecode check
+contracts/package.json                                     Bleeps' names, OpenZeppelin as deployed, the common library, the bytecode check; node:local keeps --hostname 0.0.0.0 after the launcher's fallback
 contracts/rocketh/config.ts                                the deployed roles (mainnet and the demo's), the sale's and the DAO's settings
 contracts/slippy.config.js                                 the frozen contracts exempt from rules they can never satisfy
 contracts/test/js/utils/index.ts                           the fixtures deploy Bleeps, its DAO and its sale
