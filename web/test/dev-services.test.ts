@@ -145,6 +145,8 @@ describe('the externals (graph-node, ipfs, postgres)', () => {
 		]) {
 			expect(compose).toContain(flag);
 		}
+		// the image sets an empty GRAPH_NODE_CONFIG, read as a --config
+		expect(compose).toMatch(/unset GRAPH_NODE_CONFIG &&\s+exec graph-node/);
 		expect(compose).toContain("'${PORT_IPFS:-5001}:5001'");
 		expect(compose).toContain("'${PORT_POSTGRES:-5432}:5432'");
 		expect(compose).not.toMatch(/dev-ports: fixed/);
