@@ -4,6 +4,7 @@
 	"private": true,
 	"version": "0.0.1",
 	"scripts": {
+		"externals": "ldenv ../dev/externals.sh up",
 		"generate": "ldenv wait-on ../contracts/deployments/@@MODE ~~ node generate.cjs ../contracts/deployments/@@MODE @@",
 		"codegen": "ldenv graph codegen",
 		"build": "graph build",

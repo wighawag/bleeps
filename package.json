@@ -54,7 +54,7 @@
 		"web:check": "pnpm --filter ./web check",
 		"web:check:watch": "pnpm --filter ./web check:watch",
 		"---------------------- SUBGRAPH ----------------------": "",
-		"externals": "./dev/externals.sh up",
+		"externals": "pnpm --filter ./subgraph externals",
 		"externals:down": "./dev/externals.sh down",
 		"subgraph:generate:codegen": "ldrun pnpm run --filter ./subgraph generate:codegen @@MODE @@",
 		"subgraph:deploy": "ldrun pnpm run --filter ./subgraph deploy:build @@MODE @@",

@@ -46,7 +46,7 @@ package.json                                               Bleeps' workspace scr
 pnpm-lock.yaml                                             the lockfile of Bleeps' own packages and dependencies
 pnpm-workspace.yaml                                        Bleeps' packages in the workspace: the common library, the subgraph, the booking service, workerd
 dev/zellij.kdl                                             the dev layout for Bleeps' services, compiling once before the node starts
-dev/ports.env                                              the booking service's port, PORT_BOOKING
+dev/ports.env                                              the booking service's port, PORT_BOOKING, and the externals' (graph-node's four, ipfs, postgres)
 scripts/run-e2e-tests.sh                                   the e2e stack for Bleeps' services, its node's process group stopped whole
 
 # The contracts: Bleeps, frozen as deployed
@@ -60,7 +60,7 @@ contracts/test/js/utils/index.ts                           the fixtures deploy B
 
 # The web package
 web/.env                                                   the melody indexer's and the booking service's URLs
-web/.env.localhost                                         the local chain's URL handed to the wallet, in the notation the app resolves; the booking service's URL on PORT_BOOKING; the melody index's subgraph URL in the same notation, graph-node's port marked dev-ports: fixed until LD13
+web/.env.localhost                                         the local chain's URL handed to the wallet, in the notation the app resolves; the booking service's URL on PORT_BOOKING; the melody index's subgraph URL in the same notation, on PORT_GRAPH_HTTP
 web/package.json                                           Bleeps' name and the common library
 web/tsconfig.json                                          the e2e suite type-checked too: e2e/ added to the stem's include
 web/playwright.config.ts                                   workers capped locally: Bleeps reads the one node far harder than the demo; the editor's on-chain renders run alone, after the rest

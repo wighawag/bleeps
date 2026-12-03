@@ -3,8 +3,9 @@
 # Start with `pnpm externals`, tear down with `pnpm externals:down` (which
 # `pnpm stop` also runs). Both go through dev/externals.sh, and `pnpm externals`
 # brings the containers down itself when it exits, so a graph-node is not left
-# polling 8546. dev/externals.sh names the compose project after the package,
-# not after this folder. The subgraph is deployed into it by
+# polling the node. dev/externals.sh names the compose project after localup's
+# session (DEV_SESSION, one per checkout) or, without localup, the package, not
+# after this folder. The subgraph is deployed into it by
 # `pnpm subgraph:deploy:local:watch`.
 #
 # `pnpm externals` WIPES the volumes before starting, on purpose. The dev chain
@@ -20,12 +21,19 @@
 #
 # An indexer of a throwaway chain has to be as throwaway as the chain.
 #
+# Under localup too, a persistent chain (`localup start --persistent`) included:
+# graph-node then indexes the kept chain again from block 0 at each start, which
+# is correct, only slower. Keeping its store per state generation would need
+# bind mounts under STATE_DIR, and a rootless runtime (podman here) writes
+# postgres's files there as subordinate uids, which neither `localup clean` nor
+# `rm` can delete (measured, LD13 of jolly-roger's local dev plan).
+#
 # The network is called `localhost`, which must match the name generate.cjs
 # derives for chain 31337; a mismatch shows up as a subgraph that deploys and
 # then indexes nothing.
 #
-# It points at port 8546, the hardhat node itself, NOT 8545 where purgatory sits
-# in front of it. Purgatory deliberately delays inclusion so the app can be
+# It points at PORT_NODE (8546), the node itself, NOT PORT_RPC (8545) where
+# purgatory sits in front of it. Purgatory deliberately delays inclusion so the app can be
 # tested against realistic confirmation behaviour, which is not something an
 # indexer should be looking at.
 #
@@ -43,21 +51,36 @@ services:
     depends_on:
       - ipfs
       - postgres
+    # The image's own `start` passes graph-node no port (only its GraphQL port
+    # has an environment variable), and on the host network every port is the
+    # host's, so two checkouts' graph-nodes would collide. So graph-node is
+    # started here, on the ports of dev/ports.env (compose interpolates them from
+    # its environment, set by ldenv, else from `--env-file dev/ports.env`; each
+    # default equals that file's value), after the waits `start` does. `$$` is a
+    # `$` for the container's shell.
+    command:
+      - bash
+      - -c
+      - >-
+        wait_for 127.0.0.1:${PORT_IPFS:-5001} -t 120 &&
+        wait_for 127.0.0.1:${PORT_POSTGRES:-5432} -t 120 &&
+        sleep 5 &&
+        exec graph-node
+        --node-id default
+        --postgres-url "postgresql://graph-node:let-me-in@127.0.0.1:${PORT_POSTGRES:-5432}/graph-node?sslmode=prefer"
+        --ethereum-rpc localhost:http://127.0.0.1:${PORT_NODE:-8546}
+        --ipfs 127.0.0.1:${PORT_IPFS:-5001}
+        --http-port ${PORT_GRAPH_HTTP:-8000}
+        --admin-port ${PORT_GRAPH_ADMIN:-8020}
+        --index-node-port ${PORT_GRAPH_INDEX_NODE:-8030}
+        --metrics-port ${PORT_GRAPH_METRICS:-8040}
     environment:
-      postgres_host: 127.0.0.1
-      postgres_user: graph-node
-      postgres_pass: let-me-in
-      postgres_db: graph-node
-      # dev-ports: fixed, the externals' ipfs port (LD13 moves it under localup)
-      ipfs: '127.0.0.1:5001'
-      # dev-ports: fixed, the node's default port (LD13 takes it from PORT_NODE)
-      ethereum: 'localhost:http://127.0.0.1:8546'
       GRAPH_LOG: info
 
   ipfs:
     image: ipfs/kubo:v0.17.0
     ports:
-      - '5001:5001'
+      - '${PORT_IPFS:-5001}:5001'
     volumes:
       - ipfs-data:/data/ipfs
     command:
@@ -77,7 +100,7 @@ services:
   postgres:
     image: postgres:14
     ports:
-      - '5432:5432'
+      - '${PORT_POSTGRES:-5432}:5432'
     command:
       [
         'postgres',
