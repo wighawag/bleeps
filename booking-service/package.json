@@ -3,6 +3,7 @@
 	"name": "booking-service",
 	"version": "0.0.1",
 	"type": "module",
+	"license": "MIT",
 	"description": "Booking service to let users advertise their purchase intent to each other, so two people do not spend gas on the same Bleep",
 	"scripts": {
 		"generate": "ldenv -d localhost node generate.cjs ../contracts/deployments/@@MODE @@",
@@ -18,9 +19,9 @@
 		"bleeps-common": "workspace:*",
 		"fs-extra": "^11.4.0",
 		"handlebars": "^4.7.9",
-		"ldenv": "^0.8.1",
+		"ldenv": "^0.10.0",
 		"prettier": "^3.9.6",
-		"typescript": "~6.0.3",
+		"typescript": "^6",
 		"viem": "^2.55.19",
 		"wait-on": "^9.1.0",
 		"wrangler": "^4.124.0"
