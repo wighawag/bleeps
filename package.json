@@ -75,7 +75,7 @@
 		"test": "pnpm contracts:test",
 		"verify": "pnpm --filter ./web check && pnpm --filter ./web test:unit && pnpm --filter ./contracts typescript && pnpm test",
 		"-- 'verify' is what a green tree means; bleeps' own CI ----------------": "",
-		"-- (.github/workflows/test.yml) runs these checks and the e2e ----------": "",
+		"-- (.github/workflows/test.yml) runs the unit, e2e and contract tests --": "",
 		"test:unit": "pnpm --filter ./web test:unit -- --run",
 		"test:e2e": "pnpm --filter ./web test:e2e",
 		"---------------------- WEB USING EXISTING DEPLOYMENT ----------------------": "",
