@@ -69,7 +69,8 @@ export default defineConfig({
 	// suites assert the wording for a chain they CAN reach.
 	//
 	// Measured: green at 1 and at 4, marginal at 8.
-	workers: env.CI ? 1 : 4,
+	// The real-wallet run takes one worker too (see `projects`).
+	workers: env.CI || env.E2E_REAL_WALLETS ? 1 : 4,
 
 	// Reporter to use
 	reporter: [
@@ -134,15 +135,31 @@ export default defineConfig({
 	// for a fresh chain id: every other suite has already run on 31337, and a
 	// second full run per id would double the cost. The default run leaves that
 	// suite out.
-	projects: env.E2E_DEV_CHAIN_ID
+	//
+	// A run that sets E2E_REAL_WALLETS (`pnpm test:e2e:wallets`, the same
+	// script in its real-wallet mode) runs ONLY the real-wallet smoke tests
+	// (e2e/wallets/): MetaMask through dappwright, one worker, since some of
+	// them replace the chain's node under the others. No other run sees them.
+	projects: env.E2E_REAL_WALLETS
 		? [
 				{
-					name: 'dev-chain-id',
-					testMatch: '**/dev-chain-id.e2e.ts',
-					use: {...devices['Desktop Chrome']},
+					name: 'real-wallets',
+					testDir: './e2e/wallets',
+					fullyParallel: false,
+					// MetaMask's own UI is in the loop: a send is a popup, a
+					// confirmation and a block.
+					timeout: 180_000,
 				},
 			]
-		: [
+		: env.E2E_DEV_CHAIN_ID
+			? [
+					{
+						name: 'dev-chain-id',
+						testMatch: '**/dev-chain-id.e2e.ts',
+						use: {...devices['Desktop Chrome']},
+					},
+				]
+			: [
 				{
 					name: 'chromium',
 					use: {...devices['Desktop Chrome']},

@@ -40,11 +40,13 @@
 
 # The repo's identity, documents and workspace
 README.md                                                  Bleeps' README: the project, its contracts on mainnet and how to run it
+LICENSE                                                    Bleeps' own MIT notice (2020), not the template's
+.github/workflows/test.yml                                 Bleeps' own CI: its contracts build, the web unit tests, the e2e and the contract tests
 .gitignore                                                 the editor settings generated from their defaults, and the workspace file
 .offshoot-omissions                                        this app's own omissions: the greetings demo and its contract, the suites that send a greeting
 package.json                                               Bleeps' workspace scripts: the common library, the subgraph, the booking service, the bytecode check
 pnpm-lock.yaml                                             the lockfile of Bleeps' own packages and dependencies
-pnpm-workspace.yaml                                        Bleeps' packages in the workspace: the common library, the subgraph, the booking service, workerd
+pnpm-workspace.yaml                                        Bleeps' packages in the workspace: the common library, the subgraph, the booking service, workerd; workerd's and sharp's builds kept, as pnpm 10 ran them
 dev/zellij.kdl                                             the dev layout for Bleeps' services, compiling once before the node starts
 dev/ports.env                                              the booking service's port, PORT_BOOKING, and the externals' (graph-node's four, ipfs, postgres)
 scripts/run-e2e-tests.sh                                   the e2e stack for Bleeps' services, its node's process group stopped whole

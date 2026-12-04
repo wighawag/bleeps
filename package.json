@@ -4,14 +4,18 @@
 	"description": "Bleeps",
 	"private": true,
 	"type": "module",
+	"license": "MIT",
 	"lan": {
 		"pnpmDepsHash": "sha256-u0xELFbGJ3NawTADvsSPgmuX8uNc5EVLddWWEmNEh40="
 	},
-	"packageManager": "pnpm@10.28.1",
+	"packageManager": "pnpm@11.29.0",
+	"engines": {
+		"node": ">=24"
+	},
 	"devDependencies": {
 		"bleeps-contracts": "workspace:*",
 		"expand-vars": "^0.1.0",
-		"ldenv": "^0.8.1",
+		"ldenv": "^0.10.0",
 		"localup": "^0.1.1",
 		"localup-ethereum": "^0.1.0",
 		"set-defaults": "^0.0.5",
@@ -69,6 +73,9 @@
 		"serve": "pnpm run --filter ./web serve",
 		"---------------------- TEST ----------------------": "",
 		"test": "pnpm contracts:test",
+		"verify": "pnpm --filter ./web check && pnpm --filter ./web test:unit && pnpm --filter ./contracts typescript && pnpm test",
+		"-- 'verify' is what a green tree means; bleeps' own CI ----------------": "",
+		"-- (.github/workflows/test.yml) runs these checks and the e2e ----------": "",
 		"test:unit": "pnpm --filter ./web test:unit -- --run",
 		"test:e2e": "pnpm --filter ./web test:e2e",
 		"---------------------- WEB USING EXISTING DEPLOYMENT ----------------------": "",

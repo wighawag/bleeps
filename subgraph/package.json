@@ -1,4 +1,5 @@
 {
+	"license": "MIT",
 	"name": "bleeps-subgraph",
 	"description": "Subgraph (thegraph.com) for Bleeps",
 	"private": true,
@@ -29,7 +30,7 @@
 		"as-soon": "^0.1.6",
 		"fs-extra": "^11.4.0",
 		"handlebars": "^4.7.9",
-		"ldenv": "^0.8.1",
+		"ldenv": "^0.10.0",
 		"prettier": "^3.9.6",
 		"wait-on": "^9.1.0"
 	}
