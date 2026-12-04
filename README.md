@@ -32,7 +32,7 @@ Like Nouns DAO, Bleeps DAO utilizes a fork of Compound Governance and its main g
 
 ### requirements :
 
-This app requires [node.js](https://nodejs.org/) (tested on v12+)
+This app requires [node.js](https://nodejs.org/) (v24 or later)
 
 #### pnpm
 
@@ -251,7 +251,7 @@ It will spawn everything needed to get started, external services, a web server,
 
 ## where env variables come from
 
-Each package that runs ldenv (`contracts`, `web`, `subgraph`, `booking-service`) loads its own `.env` files with [ldenv](https://github.com/wighawag/ldenv) (0.8) and declares the root as its base (`LDENV_BASE_FOLDER=..`), so the root's `.env` files fill in what the package does not set, kind by kind: root `.env` < package `.env` < the package's `LDENV_EXTRA_FILES` (`dev/ports.env`, then `.localup/env`) < root `.env.local` < package `.env.local` < root `.env.<mode>` < package `.env.<mode>` (then the `.local` of each mode) < your shell. The root `.env` holds the shared defaults (the subgraph's `SUBGRAPH_NAME`, `GRAPH_*`, `IPFS_URL`, written from the ports of `dev/ports.env`); put your own values in the root `.env.local` or `.env.<mode>.local`. The root's scripts only forward, with `ldrun` (the same command line as ldenv, loading no file), so a command gives the same values from the root as inside its package.
+Each package that runs ldenv (`contracts`, `web`, `subgraph`, `booking-service`) loads its own `.env` files with [ldenv](https://github.com/wighawag/ldenv) (0.10) and declares the root as its base (`LDENV_BASE_FOLDER=..`), so the root's `.env` files fill in what the package does not set, kind by kind: root `.env` < package `.env` < the package's `LDENV_EXTRA_FILES` (`dev/ports.env`, then `.localup/env`) < root `.env.local` < package `.env.local` < root `.env.<mode>` < package `.env.<mode>` (then the `.local` of each mode) < your shell. The root `.env` holds the shared defaults (the subgraph's `SUBGRAPH_NAME`, `GRAPH_*`, `IPFS_URL`, written from the ports of `dev/ports.env`); put your own values in the root `.env.local` or `.env.<mode>.local`. The root's scripts only forward, with `ldrun` (the same command line as ldenv, loading no file), so a command gives the same values from the root as inside its package.
 
 ## env variables required for full deployment
 
