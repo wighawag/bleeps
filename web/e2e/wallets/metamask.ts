@@ -170,6 +170,14 @@ export async function waitForAppReady(page: Page) {
 export type ConnectResult = {
 	/** What MetaMask showed when the app asked it to add the dev chain. */
 	addNetworkPopup?: string;
+	/**
+	 * A wallet prompt that came up once MetaMask was already on the dev chain:
+	 * the account grant @etherplay/connect 0.22 asks for after an add, while
+	 * MetaMask has #47773 (a network the site added gets no account), with the
+	 * app's network-modal hint at that moment. Absent once MetaMask is fixed:
+	 * the library then finds the account and asks nothing.
+	 */
+	grantPrompt?: {popup: string; appHint: string};
 };
 
 /**
@@ -201,7 +209,9 @@ export async function connectMetaMask(
 			(await page.locator(WALLET_STATUS).getAttribute('data-connected')) ===
 				'true' &&
 			(await walletChainId(page)) === CHAIN_ID &&
-			!(await dialog.first().isVisible())
+			!(await dialog.first().isVisible()) &&
+			// Nothing MetaMask still asks (the account grant follows the add).
+			!metamask.context.pages().some((p) => NOTIFICATION.test(p.url()))
 		) {
 			break;
 		}
@@ -215,12 +225,26 @@ export async function connectMetaMask(
 			}
 			continue;
 		}
-		// A request MetaMask holds open (the switch that follows an add).
+		// A request MetaMask holds open: the switch that follows an add, or the
+		// account grant that follows the switch (see ConnectResult.grantPrompt).
 		const pending = metamask.context
 			.pages()
 			.find((p) => NOTIFICATION.test(p.url()));
 		if (pending) {
-			await confirmInWallet(metamask.context, 5_000).catch(() => {});
+			const onDevChain = (await walletChainId(page)) === CHAIN_ID;
+			const appHint = onDevChain
+				? await page
+						.getByTestId('chain-switch-hint')
+						.innerText({timeout: 2_000})
+						.catch(() => '')
+				: '';
+			const shown = await confirmInWallet(metamask.context, 5_000).catch(
+				() => undefined,
+			);
+			if (onDevChain && shown !== undefined && !result.grantPrompt) {
+				result.grantPrompt = {popup: shown, appHint};
+				if (env.E2E_WALLET_DEBUG) console.log(`[grant prompt] app: ${appHint}`);
+			}
 			continue;
 		}
 		await page.waitForTimeout(500);
@@ -231,31 +255,6 @@ export async function connectMetaMask(
 	);
 	expect(await walletChainId(page)).toBe(CHAIN_ID);
 	return result;
-}
-
-/**
- * METAMASK #47773 (regression since 13.55.0, open when this was written:
- * https://github.com/MetaMask/metamask-extension/issues/47773): a network a
- * site adds with `wallet_addEthereumChain` WHILE CONNECTED gets no accounts in
- * the site's permission, so every `eth_sendTransaction` on it is refused at
- * once with 4100, without a prompt. A dev chain with a fresh id is exactly
- * such a network, every time. The issue's workaround, a new connection
- * request, gives the new network the site's account; the tests that are about
- * something else than adding a network take it, and the add-network test
- * asserts the bug itself, so it fails the day MetaMask fixes it.
- */
-export async function reconnectForMetaMask47773(
-	page: Page,
-	metamask: MetaMask,
-) {
-	const granted = page.evaluate(() =>
-		(window as any).ethereum.request({
-			method: 'wallet_requestPermissions',
-			params: [{eth_accounts: {}}],
-		}),
-	);
-	await confirmInWallet(metamask.context);
-	await granted;
 }
 
 /**
@@ -291,6 +290,45 @@ export async function waitForWalletNonce(
 			},
 		)
 		.toBe(expected);
+}
+
+/**
+ * Wait until MetaMask follows a node that replaced the one it knew at the same
+ * chain id: its latest block no higher than the node's, then its nonce for
+ * `address` the node's (waitForWalletNonce). MetaMask's block tracker keeps the
+ * old chain's height for a moment, and a request it pins to that block fails on
+ * the new, shorter chain (measured after a swap: anvil answering "block height
+ * is 1 but requested was 77"). A send made at once after the swap failed with
+ * "Internal JSON-RPC error" in 2 of 4 full runs (LD18, beside other suites),
+ * most likely for that reason; with a wait first, 8 of 8 passed.
+ */
+export async function waitForWalletOnNode(
+	page: Page,
+	address: string,
+	node: string,
+) {
+	await expect
+		.poll(
+			async () => {
+				const [wallet, chain] = await Promise.all([
+					page.evaluate(async () =>
+						Number(
+							await (window as any).ethereum.request({
+								method: 'eth_blockNumber',
+							}),
+						),
+					),
+					rpc<string>(node, 'eth_blockNumber').then(Number),
+				]);
+				return wallet <= chain;
+			},
+			{
+				timeout: 30_000,
+				message: "MetaMask's latest block should be the new chain's",
+			},
+		)
+		.toBe(true);
+	await waitForWalletNonce(page, address, node);
 }
 
 /** The chain id MetaMask reports to the page. */

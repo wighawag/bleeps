@@ -101,8 +101,11 @@ export type ConnectionStateSnapshot = Partial<
 			 */
 			status: 'connected' | 'locked' | 'disconnected';
 			unlocking: boolean;
+			/** Whether the wallet is on another chain than the app's. */
+			invalidChainId: boolean;
 			/** Which chain prompt is up. See {@link chainSwitchCopy}. */
-			switchingChain: 'addingChain' | 'switchingChain' | false;
+			switchingChain:
+				'addingChain' | 'switchingChain' | 'grantingAccounts' | false;
 		}>;
 	}
 >;
@@ -215,7 +218,9 @@ export function walletLockState(
 }
 
 /**
- * The words for a chain switch, which is TWO prompts rather than one.
+ * The words for a chain switch, which is TWO prompts rather than one, and on
+ * MetaMask with #47773 a third after an add: the account grant
+ * (`'grantingAccounts'`, see {@link networkModalOpen}).
  *
  * A wallet that has never seen this chain is asked to ADD it before it can be
  * asked to switch, and those are different questions: adding writes a network
@@ -231,6 +236,10 @@ export function walletLockState(
  * has not been asked, arriving from a third direction.
  */
 export type ChainSwitchCopy = {
+	/** The modal's title. */
+	title: string;
+	/** The modal's description, under the title. */
+	description: string;
 	/** The action button's label. */
 	action: string;
 	/** What to expect from the wallet, under the button. */
@@ -242,8 +251,29 @@ export type ChainSwitchCopy = {
 export function chainSwitchCopy(
 	state: ConnectionStateSnapshot,
 ): ChainSwitchCopy {
+	const network = {
+		title: 'Switch Network Required',
+		description: 'This app requires connection to a different network',
+	};
+	if (state.wallet?.switchingChain === 'grantingAccounts') {
+		// @etherplay/connect 0.22.0, for MetaMask since 13.55
+		// (MetaMask/metamask-extension#47773): a network the site added while
+		// connected gets no account, so the library asks the user to connect the
+		// site again and the wallet shows its CONNECT screen, not a network one.
+		// Refusing it leaves sends on this network failing until the user
+		// disconnects the site in the wallet and connects again.
+		return {
+			title: 'Allow Your Account On This Network',
+			description:
+				'Your wallet added the network but has not given this site your account on it yet',
+			action: 'Waiting for your wallet...',
+			hint: 'Your wallet is asking you to let this site use your account on this network (it shows its connect screen again).',
+			busy: true,
+		};
+	}
 	if (state.wallet?.switchingChain === 'addingChain') {
 		return {
+			...network,
 			action: 'Adding network...',
 			hint: 'Your wallet has not seen this network before, so it is asking you to add it first.',
 			busy: true,
@@ -251,18 +281,41 @@ export function chainSwitchCopy(
 	}
 	if (state.wallet?.switchingChain === 'switchingChain') {
 		return {
+			...network,
 			action: 'Switching...',
 			hint: 'Your wallet is asking you to approve the network switch.',
 			busy: true,
 		};
 	}
 	return {
+		...network,
 		action: 'Switch Network',
 		// Hedged, because nothing has been asked yet and a wallet already on this
 		// network may not prompt at all.
 		hint: 'Your wallet might prompt you to approve the network switch.',
 		busy: false,
 	};
+}
+
+/**
+ * Whether the network modal is up: while a wallet connection is on another
+ * chain than the app's, AND while any chain prompt is in flight, the account
+ * grant included (`grantingAccounts`, @etherplay/connect 0.22.0). The library
+ * publishes that one after the switch, when `invalidChainId` is already false,
+ * and keeps `addingChain` until then (through its probe for MetaMask #47773),
+ * so a condition on the chain alone closed the modal just as the wallet's
+ * connect screen came up, with nothing in the app saying why. A wallet that
+ * does not need the grant (a fixed MetaMask, any other wallet) is asked
+ * nothing more, and the modal closes once the switch settles.
+ *
+ * `targetStepReached` is the connection's own `isTargetStepReached(state)`.
+ */
+export function networkModalOpen(
+	state: ConnectionStateSnapshot,
+	targetStepReached: boolean,
+): boolean {
+	if (!targetStepReached || state.mechanism?.type !== 'wallet') return false;
+	return !!state.wallet?.invalidChainId || !!state.wallet?.switchingChain;
 }
 
 /**
