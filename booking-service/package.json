@@ -18,7 +18,7 @@
 		"@cloudflare/workers-types": "^5.20260819.1",
 		"bleeps-common": "workspace:*",
 		"fs-extra": "^11.4.0",
-		"ghostrun": "^0.1.0",
+		"ghostrun": "^0.4.0",
 		"handlebars": "^4.7.9",
 		"ldenv": "^0.10.1",
 		"prettier": "^3.9.6",
