@@ -7,7 +7,7 @@
 	"description": "Booking service to let users advertise their purchase intent to each other, so two people do not spend gas on the same Bleep",
 	"scripts": {
 		"generate": "ldenv -d localhost node generate.cjs ../contracts/deployments/@@MODE @@",
-		"dev": "ldenv -d localhost wait-on ../contracts/deployments/@@{MODE:-}/BleepsInitialSale.json ~~ pnpm generate @@MODE ~~ node wrangler-dev.cjs --port @@PORT_BOOKING @@",
+		"dev": "ldenv -d localhost wait-on ../contracts/deployments/@@{MODE:-}/BleepsInitialSale.json ~~ grun generate @@MODE ~~ node wrangler-dev.cjs --port @@PORT_BOOKING @@",
 		"deploy": "ldenv pnpm generate @@MODE ~~ wrangler deploy @@",
 		"typescript": "tsc",
 		"format": "prettier --write .",
@@ -18,6 +18,7 @@
 		"@cloudflare/workers-types": "^5.20260819.1",
 		"bleeps-common": "workspace:*",
 		"fs-extra": "^11.4.0",
+		"ghostrun": "^0.1.0",
 		"handlebars": "^4.7.9",
 		"ldenv": "^0.10.0",
 		"prettier": "^3.9.6",
