@@ -12,55 +12,55 @@ layout {
 		
 	}
 	pane split_direction="vertical" {
-		pane name="web" command="pnpm"  {
+		pane name="web" command="grun"  {
 			args "web:dev"
 		}
-		pane name="svelte-check" command="pnpm"  {
+		pane name="svelte-check" command="grun"  {
 			args "web:check:watch"
 		}
-		pane name="common lib" command="pnpm"  {
+		pane name="common lib" command="grun"  {
 			args "common:dev"
 		}
 		// The sale's booking service. Dev-only, and it waits for the sale to be
 		// deployed before it configures itself from that deployment.
-		pane name="booking service" command="pnpm"  {
+		pane name="booking service" command="grun"  {
 			args "booking-service:dev"
 		}
 		
 	}
 
 	pane split_direction="vertical" {
-		pane name="local node" command="pnpm"  {
+		pane name="local node" command="grun"  {
 			args "contracts:node:local"
 		}
-		pane name="purgatory" command="pnpm"  {
+		pane name="purgatory" command="grun"  {
 			args "contracts:node:purgatory"
 		}
-		pane name="faucet" command="pnpm"  {
+		pane name="faucet" command="grun"  {
 			args "contracts:faucet"
 		}
 	}
 
 	pane split_direction="vertical" {
-		pane name="watch and compile" command="pnpm"  {
+		pane name="watch and compile" command="grun"  {
 			args "contracts:compile:watch"
 		}
-		pane name="watch and deploy" command="pnpm"  {
+		pane name="watch and deploy" command="grun"  {
 			args "contracts:deploy:watch" "localhost" "--ts" "../web/src/lib/deployments.ts"
 		}
-		pane name="watch and build typescript" command="pnpm"  {
+		pane name="watch and build typescript" command="grun"  {
 			args "contracts:build:watch"
 		}
 	}
 
 	pane name="indexing" split_direction="vertical" {
-		pane name="graph-node + ipfs + postgres" command="pnpm"  {
+		pane name="graph-node + ipfs + postgres" command="grun"  {
 			args "externals"
 		}
-		pane name="subgraph deploy" command="pnpm"  {
+		pane name="subgraph deploy" command="grun"  {
 			args "subgraph:deploy:local:watch"
 		}
-		pane name="subgraph schema" command="pnpm"  {
+		pane name="subgraph schema" command="grun"  {
 			args "subgraph:schema:watch"
 		}
 	}
