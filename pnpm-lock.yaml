@@ -19,8 +19,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       ghostrun:
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.4.0
+        version: 0.4.0
       ldenv:
         specifier: ^0.10.1
         version: 0.10.1
@@ -158,8 +158,8 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0(@libsql/core@0.17.4)(hono@4.13.3)(typescript@6.0.3)(zod@3.25.76)
       ghostrun:
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.4.0
+        version: 0.4.0
       hardhat:
         specifier: ^3.18.0
         version: 3.21.0
@@ -785,8 +785,18 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
+  '@ghostrun/darwin-arm64@0.4.0':
+    resolution: {integrity: sha512-vwBaexPFL95MdJ4vo7ML7Ln7vdggqnPY+fcpyK0ACZnmxaoB1GWEa84ldYE0bDGE5Td44NvNH+adCeuWHkZ5rg==}
+    cpu: [arm64]
+    os: [darwin]
+
   '@ghostrun/darwin-x64@0.1.0':
     resolution: {integrity: sha512-i2kGiS/GutiEEMj7koYzu1SmcY0Ja/AuEFwL0Fi5NdekzpVGcT3E1PHm/Vmvsec3/EnqTILLB3QBaZtGwZQ+5Q==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@ghostrun/darwin-x64@0.4.0':
+    resolution: {integrity: sha512-PjZH0ARcq3xkq38gdkOqa3u7IbPAe5GUxXXxxbPr3oEy0vjpPLN+1FNXpbs7xpUDqTQLAtbuMJL9gVaxzJDXqg==}
     cpu: [x64]
     os: [darwin]
 
@@ -795,13 +805,28 @@ packages:
     cpu: [arm64]
     os: [linux]
 
+  '@ghostrun/linux-arm64@0.4.0':
+    resolution: {integrity: sha512-txZW5mPEA+c4GW0r7CrX1FSZIaOZxTxrfpRIK4boPhIxmmGgO3EO2/abL3LhzHJsTzKunTAHpPh6hsrrgKfPdQ==}
+    cpu: [arm64]
+    os: [linux]
+
   '@ghostrun/linux-x64@0.1.0':
     resolution: {integrity: sha512-qLW66jDPJRDcniALknzCfv/DqSRWNNsnZmJ2iZwsosagm6WtmU6lXWLOKaM6Li5aDKEXf88vZLtKE/HBLIsHPw==}
     cpu: [x64]
     os: [linux]
 
+  '@ghostrun/linux-x64@0.4.0':
+    resolution: {integrity: sha512-0Baitw2VSnATZFqcSHEb8k7fNe0KcNCFLkTfXKvPZGkX6jsgK4Ndz3xdKF8DWxOrEc89j6IvjzpIaRpdfc1j2A==}
+    cpu: [x64]
+    os: [linux]
+
   '@ghostrun/windows-x64@0.1.0':
     resolution: {integrity: sha512-psl6f3TOJmYImUQGbHa2hEUp7qMnlQ2IFbH4I5+orDYTwJcC8Ph1AeMy+8G/HiUYZcLjWAWMHCst8bPTkvVfrA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@ghostrun/windows-x64@0.4.0':
+    resolution: {integrity: sha512-h+Qlj/S6KUL6oN2GJqshUU9wm9Ynz+ZXyfkoJzM+piN2OYRZdXhTaxFSLS2x+1uyjMVyN4LlZB4AQq+0/+vAcA==}
     cpu: [x64]
     os: [win32]
 
@@ -3097,6 +3122,11 @@ packages:
 
   ghostrun@0.1.0:
     resolution: {integrity: sha512-Rlx1jGwAGwj9VbjHiZnPkikXOvD9kUyGrSsgDuJlFV+9/AzObtF4F6C0O53hUL9SxCv7xBZe7iwxyLJIQzzqmw==}
+    engines: {node: '>=18'}
+    hasBin: true
+
+  ghostrun@0.4.0:
+    resolution: {integrity: sha512-vEDy56Ob33alVTXNp8tWIrxNhtbLOd+bKdrIJZ7yYemRk+CGTmxQwi5qU4DTj0szaoFgvNzicRVozvA/ZoBYBA==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -5562,16 +5592,31 @@ snapshots:
   '@ghostrun/darwin-arm64@0.1.0':
     optional: true
 
+  '@ghostrun/darwin-arm64@0.4.0':
+    optional: true
+
   '@ghostrun/darwin-x64@0.1.0':
+    optional: true
+
+  '@ghostrun/darwin-x64@0.4.0':
     optional: true
 
   '@ghostrun/linux-arm64@0.1.0':
     optional: true
 
+  '@ghostrun/linux-arm64@0.4.0':
+    optional: true
+
   '@ghostrun/linux-x64@0.1.0':
     optional: true
 
+  '@ghostrun/linux-x64@0.4.0':
+    optional: true
+
   '@ghostrun/windows-x64@0.1.0':
+    optional: true
+
+  '@ghostrun/windows-x64@0.4.0':
     optional: true
 
   '@graphprotocol/graph-cli@0.94.0(@types/node@26.2.0)(supports-color@8.1.1)(typescript@6.0.3)(zod@3.25.76)':
@@ -7981,6 +8026,14 @@ snapshots:
       '@ghostrun/linux-arm64': 0.1.0
       '@ghostrun/linux-x64': 0.1.0
       '@ghostrun/windows-x64': 0.1.0
+
+  ghostrun@0.4.0:
+    optionalDependencies:
+      '@ghostrun/darwin-arm64': 0.4.0
+      '@ghostrun/darwin-x64': 0.4.0
+      '@ghostrun/linux-arm64': 0.4.0
+      '@ghostrun/linux-x64': 0.4.0
+      '@ghostrun/windows-x64': 0.4.0
 
   glob-parent@5.1.2:
     dependencies:
