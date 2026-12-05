@@ -165,7 +165,7 @@ describe('the externals (graph-node, ipfs, postgres)', () => {
 
 	it('runs compose through the subgraph package, so its ldenv sets the ports', () => {
 		expect(json('package.json').scripts.externals).toBe(
-			'pnpm --filter ./subgraph externals',
+			'grun --filter ./subgraph externals',
 		);
 		expect(json('subgraph/package.json').scripts.externals).toBe(
 			'ldenv ../dev/externals.sh up',
