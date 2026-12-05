@@ -41,7 +41,7 @@
 		"ethereum-contracts-test-suite": "^0.2.6",
 		"expand-vars": "^0.1.0",
 		"faucet-server": "^0.3.0",
-		"ghostrun": "^0.1.0",
+		"ghostrun": "^0.4.0",
 		"hardhat": "^3.18.0",
 		"hardhat-deploy": "^2.5.0",
 		"hardhat-external-artifacts": "^0.0.6",
