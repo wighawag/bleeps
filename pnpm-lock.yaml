@@ -58,8 +58,8 @@ importers:
         specifier: ^4.7.9
         version: 4.7.10
       ldenv:
-        specifier: ^0.10.0
-        version: 0.10.0
+        specifier: ^0.10.1
+        version: 0.10.1
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
@@ -228,8 +228,8 @@ importers:
         specifier: ^4.7.9
         version: 4.7.10
       ldenv:
-        specifier: ^0.10.0
-        version: 0.10.0
+        specifier: ^0.10.1
+        version: 0.10.1
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
@@ -1344,19 +1344,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@ldenv/darwin-arm64@0.10.0':
-    resolution: {integrity: sha512-W0CMZ3EUyREgVmCkWG8BGc62fr1ednUB3wdpwGvZHrSHkU/1u9T45ebC4JxkTbBmahzSe1+bD+L9C0ectBIk+g==}
-    cpu: [arm64]
-    os: [darwin]
-
   '@ldenv/darwin-arm64@0.10.1':
     resolution: {integrity: sha512-MjJ2CuA2SzNosmbWl/lRDTY93H0MeTLyk5BCeEK6ZhQjHdoCH6l6x81GUQxMWUf352DwC+wvO0RdK5V6t3h4eA==}
     cpu: [arm64]
-    os: [darwin]
-
-  '@ldenv/darwin-x64@0.10.0':
-    resolution: {integrity: sha512-e5Trs1G8sh7P9m2+//R8h+lhzXBS5hzFAulGB8KBojEonK4iRjz9bIWMbMUaK6+mX3UCLg8hojVnpJZXReCrlg==}
-    cpu: [x64]
     os: [darwin]
 
   '@ldenv/darwin-x64@0.10.1':
@@ -1364,30 +1354,15 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@ldenv/linux-arm64@0.10.0':
-    resolution: {integrity: sha512-2unPVRoe8qrswfbdtf0+4opljEM18f8lzkmXCYqWcz5mm7fOJRZKy4ZUxyCSKWeWhBFCk/+F8o8YoUHf47bTVg==}
-    cpu: [arm64]
-    os: [linux]
-
   '@ldenv/linux-arm64@0.10.1':
     resolution: {integrity: sha512-1k4wQF8p3DcnEdjtqzIEh3kb1aLt+8mn7SAxEHyQkjyWI3K6Kk6QIPEpjmJmwAj3cEG3HMp439vMdPbKJtsdrg==}
     cpu: [arm64]
-    os: [linux]
-
-  '@ldenv/linux-x64@0.10.0':
-    resolution: {integrity: sha512-miWlOD05kPmHl+VnYAFhgspoBfHuDc4dbkUy2RmtHR40Kb46culqU6L+13oH9ZVlwP+2lzxNsZ8QV6+Sef4YFg==}
-    cpu: [x64]
     os: [linux]
 
   '@ldenv/linux-x64@0.10.1':
     resolution: {integrity: sha512-0A/8/+CW2wzARefgMdE5cT2pgOJsE0aMY/74WhZ5Z+Wwm1y2t4xp4a45kf6uGX/QWxLLK60ok4O1/g6wBXZaZQ==}
     cpu: [x64]
     os: [linux]
-
-  '@ldenv/windows-x64@0.10.0':
-    resolution: {integrity: sha512-KSJhYIWsLpv0cy7HOwXW1XI4W1YSaOdM3kDkHGPCQwPtQnROZRTPyl2IvfGEg/1k4tdp8VGUqQupbBW+C3gJYw==}
-    cpu: [x64]
-    os: [win32]
 
   '@ldenv/windows-x64@0.10.1':
     resolution: {integrity: sha512-OYYQgOI7EoHjUfN7x/jjXwxtbLveohQiUiwLiUi/aVZbQRPW74UtR/BTm1kG+hKyDoNl7/tgDAQzPD+PrxrFDw==}
@@ -3499,11 +3474,6 @@ packages:
 
   kubo-rpc-client@5.4.1:
     resolution: {integrity: sha512-v86bQWtyA//pXTrt9y4iEwjW6pt1gA18Z1famWXIR/HN5TFdYwQ3yHOlRE6JSWBDQ0rR6FOMyrrGy8To78mXow==}
-
-  ldenv@0.10.0:
-    resolution: {integrity: sha512-GeQiCeVEXqsXnIh5jhf/xj1i3TSsitqsHKrkWYurMfZ0vDG+bTK2hWEAjfETlnJewFnMXnpjNAXbuJeMhZN2LA==}
-    engines: {node: '>=18'}
-    hasBin: true
 
   ldenv@0.10.1:
     resolution: {integrity: sha512-LN5hcUh2PG4/1tb4edkifq0Rh6ghwMQtvq2MYdwYcnIaJOCEcriAKL1qNODliT7AaHFV9modKfSBEU/Vf6oxSw==}
@@ -6054,31 +6024,16 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@ldenv/darwin-arm64@0.10.0':
-    optional: true
-
   '@ldenv/darwin-arm64@0.10.1':
-    optional: true
-
-  '@ldenv/darwin-x64@0.10.0':
     optional: true
 
   '@ldenv/darwin-x64@0.10.1':
     optional: true
 
-  '@ldenv/linux-arm64@0.10.0':
-    optional: true
-
   '@ldenv/linux-arm64@0.10.1':
     optional: true
 
-  '@ldenv/linux-x64@0.10.0':
-    optional: true
-
   '@ldenv/linux-x64@0.10.1':
-    optional: true
-
-  '@ldenv/windows-x64@0.10.0':
     optional: true
 
   '@ldenv/windows-x64@0.10.1':
@@ -8505,14 +8460,6 @@ snapshots:
       wherearewe: 2.0.1
     transitivePeerDependencies:
       - undici
-
-  ldenv@0.10.0:
-    optionalDependencies:
-      '@ldenv/darwin-arm64': 0.10.0
-      '@ldenv/darwin-x64': 0.10.0
-      '@ldenv/linux-arm64': 0.10.0
-      '@ldenv/linux-x64': 0.10.0
-      '@ldenv/windows-x64': 0.10.0
 
   ldenv@0.10.1:
     optionalDependencies:
