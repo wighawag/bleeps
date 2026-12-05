@@ -27,7 +27,7 @@
 		"@graphprotocol/graph-ts": "0.37.0"
 	},
 	"devDependencies": {
-		"as-soon": "^0.1.6",
+		"as-soon": "^0.2.0",
 		"fs-extra": "^11.4.0",
 		"ghostrun": "^0.4.0",
 		"handlebars": "^4.7.9",
