@@ -35,7 +35,7 @@
 		"@rocketh/verifier": "^0.19.35",
 		"@rocketh/viem": "^0.20.6",
 		"@types/node": "^26.2.0",
-		"as-soon": "^0.1.6",
+		"as-soon": "^0.2.0",
 		"bleeps-common": "workspace:*",
 		"earl": "^2.0.0",
 		"ethereum-contracts-test-suite": "^0.2.6",
