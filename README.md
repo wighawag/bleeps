@@ -143,7 +143,7 @@ This will setup and deploy the subgraph on localhost and watch for changes.
 
 This will deploy subgraph on the network specified. If network is a live network, the following env beed to be set:
 
-- `THEGRAPH_TOKEN` token giving you write access to thegraph.com service
+- `SUBGRAPH_DEPLOY_KEY`, the key that lets you deploy the subgraph (see "Deploying to a network" below)
   <br/><br/>
 
 `pnpm web:dev [<network>]`
@@ -184,51 +184,13 @@ It will spawn everything needed to get started, external services, a web server,
 
 Each package that runs ldenv (`contracts`, `web`, `subgraph`, `booking-service`) loads its own `.env` files with [ldenv](https://github.com/wighawag/ldenv) (0.10) and declares the root as its base (`LDENV_BASE_FOLDER=..`), so the root's `.env` files fill in what the package does not set, kind by kind: root `.env` < package `.env` < the package's `LDENV_EXTRA_FILES` (`dev/ports.env`, then `.localup/env`) < root `.env.local` < package `.env.local` < root `.env.<mode>` < package `.env.<mode>` (then the `.local` of each mode) < your shell. The root `.env` holds the shared defaults (the subgraph's `SUBGRAPH_NAME`, `GRAPH_*`, `IPFS_URL`, written from the ports of `dev/ports.env`); put your own values in the root `.env.local` or `.env.<mode>.local`. The root's scripts only forward, with `ldrun` (the same command line as ldenv, loading no file), so a command gives the same values from the root as inside its package.
 
-## env variables required for full deployment
+## Deploying to a network
 
-You need to gather the following environment variables :
+A network is a mode: `<network>` below names the contracts' deployment folder (`contracts/deployments/<network>`) and the `.env.<network>` files ldenv loads (see "where env variables come from" above). `demo` is the Sepolia deployment. Secrets go in `.env.local` or `.env.<network>.local` files, which git ignores.
 
-- `THEGRAPH_TOKEN=<graph token used to deploy the subgraph on thegraph.com>`
-- `INFURA_TOKEN=<infura token to talk to a network>`
-- `IPFS_DEPLOY_PINATA__API_KEY=<pinata api key>`
-- `IPFS_DEPLOY_PINATA__SECRET_API_KEY=<pinata secret key>`
-- `MNEMONIC=<mnemonic of the account that will deploy the contract>` (you can also use `MNEMONIC_<network name>`)
+- **The contracts**: `pnpm contracts:deploy <network>`, with `ETH_NODE_URI_<network>` and `MNEMONIC_<network>` set (`contracts/.env` says where), then `pnpm contracts:verify <network>` to verify them on an explorer (`contracts/.env` names the Etherscan key).
+- **The subgraph**: `pnpm subgraph:deploy <network>`, with `SUBGRAPH_DEPLOY_KEY` set, and `SUBGRAPH_NAME`, `GRAPH_DEPLOY_ENDPOINT` and `IPFS_URL` naming the graph node to deploy to (the root `.env.demo` has them for `demo`). It refuses to run on uncommitted changes, since it labels the version with the commit.
+- **The booking service**: `pnpm booking-service:deploy <network>` (a Cloudflare worker, deployed with wrangler).
+- **The web app**: `pnpm build <network>` builds the common library, exports the contracts' deployment and builds the static site into `web/build`; `pnpm serve` serves it locally. `vercel.json` makes Vercel do the same (`pnpm install`, `pnpm build`, `web/build`).
 
-Note that pinata is currently the default ipfs provider setup but ipfs-deploy, the tool used to deploy to ipfs support other providers, see : https://github.com/ipfs-shipyard/ipfs-deploy
-
-For mainnet and demo, you would need to set MENMONIC too in the respective `.env.mainnet` and `.env.demo` files.
-
-You can remove the env if you want to use the same as the one in `.env`
-
-You'll also need to update the following for demo and mainnet :
-
-- `SUBGRAPH_NAME=<thegraph account name>/<subgraph name>`
-- `VITE_CHAIN_ID=<id of the chain where contracts lives>`
-- `VITE_THE_GRAPH_HTTP=https://api.thegraph.com/subgraphs/name/<thegraph account name>/<subgraph name>`
-
-you then need to ensure you have a subgraph already created on thegraph.com with that name: https://thegraph.com/explorer/dashboard
-
-Furthermore, you need to ensure the values in [web/src/web-config.json](web/src/web-config.json) are to your liking. Similar for the the web/static/preview.png image that is used for open graph metadata. The web-config.json is also where you setup the ens name if any.
-
-## fleek github integration
-
-For `web:build` you can also use [fleek](https://fleek.co) so that building and ipfs deployment is done automatically. The repo provide a `.fleek.json` file already setup for staging.
-
-The only thing needed is setting up the environment variables. You can either set them in fleek dashboard or set them in `.fleek.json`
-
-Note though that no environment variables might be needed, if you branch name is equal to the expected network name and you have got VITE_THE_GRAPH_HTTP set in the `.env.<networkName>.default` file.
-
-Here are the env variable and their default:
-
-- NETWORK_NAME: mandatory but will default to the got branch name if a deployment folder is found
-- VITE_CHAIN_ID: will default to the chainId specificed in the contracts.json
-- VITE_ETH_NODE_URI: optional, if set, the app will have access to on-chain data through that node. Better not make your app depends on it.
-- VITE_THE_GRAPH_HTTP: This can be set up in the `.env.<networkName>.default` file
-
-# other git integrations
-
-Vercal can be easily setup like fleek above. THe only thing needed currently is to set the following install command:
-
-- `npx pnpm i`
-
-And like fleek you ll need to setup `NETWORK_NAME` env variable unless it is the same as the branch name.
+Before a deployment of your own, check [web/src/web-config.json](web/src/web-config.json) (the app's name and description) and `web/static/preview.png`, the image used for Open Graph metadata.
