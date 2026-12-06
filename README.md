@@ -68,7 +68,7 @@ pnpm i
 
 Installing also generates `web/src/lib/deployments.ts` (`scripts/ensure-deployments.mjs`), so the web app type-checks before anything is deployed locally.
 
-`pnpm verify` is what a green tree means (the web app's type check and unit tests, the contracts' types and tests). In a fresh clone, run `node scripts/fetch-stems.mjs` once before it: one of its tests compares this repository with the template it grows from ([jolly-roger](https://github.com/wighawag/jolly-roger)), and fails until that has been fetched. [`TEMPLATE-TREE-NODE.md`](TEMPLATE-TREE-NODE.md) says how this repository takes an update from the template, and [`TEMPLATE-TREE.md`](TEMPLATE-TREE.md) what it inherits.
+`pnpm verify` is what a green tree means (the web app's type check and unit tests, the contracts' types and tests). In a fresh clone, run `pnpm exec offshoot tree fetch-stems` once before it: one of its tests compares this repository with the template it grows from ([jolly-roger](https://github.com/wighawag/jolly-roger)), and fails until that has been fetched. [`TEMPLATE-TREE-NODE.md`](https://github.com/wighawag/template-svelte/blob/main/TEMPLATE-TREE-NODE.md) says how this repository takes an update from the template, and [`TEMPLATE-TREE.md`](TEMPLATE-TREE.md) what it inherits.
 
 ## Development
 

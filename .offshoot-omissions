@@ -8,7 +8,8 @@
 #
 # Listing the path here does not change what git does - the conflict still
 # happens - but it makes the answer a lookup instead of an excavation, and
-# `scripts/apply-omissions.sh` turns the resolution into one command.
+# `pnpm exec offshoot tree apply-omissions` turns the resolution into one
+# command.
 #
 # FORMAT. One path per line, relative to the repo root. `#` starts a comment.
 # Give every entry a reason: the next person's question is never "which file",
@@ -18,11 +19,13 @@
 # but name one only when the whole directory is what you replaced, because the
 # entry also asserts that nothing under it exists.
 #
-# THREE GUARDS, all pointing different ways:
+# THE CHECKS are offshoot's (`offshoot tree`, configured in
+# `offshoot.config.json`, run by `web/test/offshoot-tree.test.ts`):
 #
-#   web/test/offshoot-omissions.test.ts   every LISTED path is still absent
-#   scripts/check-omissions.mjs           every ABSENT path is listed (needs the stem)
-#   scripts/apply-omissions.sh            re-drop them all, and run both checks
+#   offshoot tree check omissions     every LISTED path is absent, and every
+#                                     path dropped from the stem is listed
+#   offshoot tree apply-omissions     re-drop them all, then run the checks
+#                                     against the stem being merged
 #
 # ENTRIES ARE STEM-RELATIVE. What belongs here is what THIS repo drops from ITS
 # stem, jolly-roger `main`. Upstream's own list names three paths IT drops from
@@ -30,15 +33,10 @@
 # not in our stem, cannot be omissions here, and are deliberately not copied down.
 #
 # ---------------------------------------------------------------------------
-# THE MACHINERY LIVES AT `template-svelte`, THE ROOT OF THIS TREE, and cascades
-# down from there. The other three files named above are byte-identical at every
-# node, with one stated exception inside `apply-omissions.sh` for the two repos
-# that also run a dangling-import check. It was written twice before that, once
-# on each branch of the tree, and the two copies had diverged into two variants
-# of `check-omissions.mjs` within the week - identical in behaviour, nineteen
-# lines apart in what they claimed. An ancestor is the distribution point for
-# shared machinery even when it has nothing of its own to guard; the alternative
-# is that divergence-by-copy, which is measured rather than feared.
+# THE MACHINERY IS OFFSHOOT'S (`offshoot tree`), configured by the same
+# `offshoot.config.json` at every node. It was copied into every node before
+# that, and the copies had drifted apart within the week; a fix to a check is
+# now a release of offshoot rather than a cascade.
 #
 
 web/e2e/tests/sending-indicator.e2e.ts
@@ -61,8 +59,8 @@ web/e2e/tests/sending-indicator.e2e.ts
 #
 # THE CHECK HAS SINCE ARRIVED, in the same cascade that brought the guard into
 # this repo, so the audit above is now re-runnable here:
-#   git fetch stem main && node scripts/check-omissions.mjs FETCH_HEAD
-# and `apply-omissions.sh` runs it for you during a merge. Every list in this tree was
+#   pnpm exec offshoot tree check omissions
+# and `offshoot tree apply-omissions` runs it for you during a merge. Every list in this tree was
 # incomplete when it was first measured (jolly-roger 0 of 3,
 # template-commit-reveal 2 of 17, reveal-or-die 4 of 52, this one 1 of 21,
 # mandalas 2 of 24), so the number is not a comment on this repo.
@@ -95,7 +93,7 @@ contracts/remappings.txt
 #
 # NOTE WHAT HAPPENS IF THAT CHANGES, because it is designed rather than
 # accidental: deploy this app to sepolia and `.chain` comes back, so
-# `offshoot-omissions.test.ts` fails and tells you to remove this entry. That is
+# `offshoot tree check omissions` fails and tells you to remove this entry. That is
 # the right prompt at the right time - the entry means "we do not carry the
 # template's sepolia records", not "nothing may ever live here".
 contracts/deployments/sepolia
