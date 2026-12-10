@@ -20,6 +20,7 @@
 	import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
 	import {NAV_LINKS} from '#lib/navigation.js';
 	import {navbarMenuPrompt} from './overlays';
+	import InstallApp from './InstallApp.svelte';
 
 	// Offered only when the app provides a faucet with an API or a link.
 	const hasFaucet = faucetConfigured(useFaucet());
@@ -638,6 +639,9 @@
 					</Button>
 				</div>
 			{/if}
+
+			<!-- Install the app, when the browser can (InstallApp.svelte) -->
+			<InstallApp />
 
 			<!-- Network Info -->
 			<div class="mt-4 flex flex-col gap-2 border-t border-border px-4 pt-4">
