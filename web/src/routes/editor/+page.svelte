@@ -159,7 +159,7 @@
 				<label class="flex flex-col gap-1 text-sm">
 					<span class="text-muted-foreground">Speed</span>
 					<select
-						class="h-9 rounded-md border border-input bg-background px-3 text-sm"
+						class="h-9 rounded-md border border-input bg-background px-3 text-base md:text-sm"
 						value={$melody.speed}
 						onchange={(event) =>
 							editor.setSpeed(
