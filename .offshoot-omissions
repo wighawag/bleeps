@@ -98,6 +98,10 @@ contracts/remappings.txt
 # template's sepolia records", not "nothing may ever live here".
 contracts/deployments/sepolia
 
+# And the template's sepolia build configuration, for the same reason: this repo
+# has no sepolia build (it turns the template's indexer switch off there).
+web/.env.sepolia
+
 # ---------------------------------------------------------------------------
 # THE TEMPLATE'S PENDING-OPERATION UNIT TEST. It merges pending operations
 # over the greetings demo's `Message` shape, a demo this app does not carry. The
