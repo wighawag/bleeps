@@ -113,9 +113,21 @@ contracts/deployments/sepolia
 web/test/lib/view/pending-operations.test.ts
 
 # ---------------------------------------------------------------------------
+# THE GREETINGS' INDEXER (jolly-roger `main` since the conquest-tree plan's
+# CB1a): its processor folds GreetingsRegistry's `MessageChanged`, a contract
+# this repo omits above, so it cannot build or run here, and neither can the
+# tests that fold that contract or its e2e. The framework half it exercises
+# (`web/src/lib/indexer/`, `contracts/utils/`) is kept, for an indexer of
+# Bleeps' own.
+web/src/lib/onchain/indexer
+web/test/lib/onchain/indexer.test.ts
+web/test/lib/indexer/indexed.test.ts
+web/e2e/tests/greeting-counts.e2e.ts
+
+# ---------------------------------------------------------------------------
 # AND ONE THAT IS A GAP RATHER THAN A REPLACEMENT, said plainly because a list
 # that claims coverage it does not have is worse than one that admits a hole.
-# `contracts/tsconfig.json` here includes only `deploy`, `generated` and
+# `contracts/tsconfig.json` here includes only `deploy`, `generated`, `utils` and
 # `hardhat.config.ts`, so with the scripts tsconfig gone this repo's OWN
 # `contracts/scripts/verify-deployed-bytecode.ts` is covered by no tsconfig and is
 # not typechecked. The reason it was deleted is not recorded anywhere and could not
