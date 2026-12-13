@@ -73,6 +73,14 @@
 		 * this by test/lib/core/connection/escape-hatch-reachable.test.ts; an
 		 * app's views are not checked, so the duty is the view's.
 		 *
+		 * An app that keeps core's views but frames them (its `#ui/dialog`) does
+		 * not need a view for that. Core's dialogs say whether they can be closed
+		 * (`data-dismissable` on the content) and which of their buttons is the
+		 * way out (`data-dismiss`). Each has ONE WAY OUT AT A TIME: while
+		 * `$flow.escapable` that is the escape hatch, its Cancel hidden meanwhile,
+		 * and closing the dialog asks `flow.askStopWaiting()` (`onClose` in
+		 * core/ui/modal/modal.svelte). Core itself draws no X there.
+		 *
 		 * Structural, like `name` and `inFlight`: read once, when the flow mounts.
 		 */
 		views?: ConnectionFlowViews;
