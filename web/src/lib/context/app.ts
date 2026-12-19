@@ -34,7 +34,9 @@ import type {CoreServices} from './core.js';
  * game keeps it beside its own code) points the alias there and no framework
  * file is edited. What the alias must provide is what this module exports:
  * `createAppContext`, `AppMembers`, `operationScope`, `MAIN_PAGE`,
- * `APP_OVERLAYS` and `CONNECTION_FLOW_VIEWS`.
+ * `APP_OVERLAYS` and `CONNECTION_FLOW_VIEWS`. Beside it, `#app-specific/e2e`
+ * names the module the e2e suites read this app's pages from
+ * (`web/e2e/routes.ts` here).
  */
 export function createAppContext(core: CoreServices): AppMembers {
 	const {publicClient, deployments, accountData, chainFetchGate} = core;
@@ -72,8 +74,8 @@ export function createAppContext(core: CoreServices): AppMembers {
  * `route`. Here it is the Bleeps page (this app's navbar and home page are
  * its own, and name it themselves). A descendant renames or moves its main
  * page HERE, in its own `#app-specific` module, and edits no shared file. The
- * e2e suites name the same page in `MAIN_PAGE` of `web/e2e/routes.ts`; a
- * descendant changes both.
+ * e2e suites name the same page in `MAIN_PAGE` of the module
+ * `#app-specific/e2e` names (`web/e2e/routes.ts` here); a descendant sets both.
  */
 export const MAIN_PAGE = {
 	name: 'Bleeps',
