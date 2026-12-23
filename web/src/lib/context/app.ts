@@ -37,6 +37,9 @@ import type {CoreServices} from './core.js';
  * `APP_OVERLAYS` and `CONNECTION_FLOW_VIEWS`. Beside it, `#app-specific/e2e`
  * names the module the e2e suites read this app's pages from
  * (`web/e2e/routes.ts` here).
+ *
+ * IT MAY ALSO EXPORT `TOASTS`, where the toasts go and which operations raise
+ * one (`./toasts.ts`): the bottom right, and all of them, when absent, as here.
  */
 export function createAppContext(core: CoreServices): AppMembers {
 	const {publicClient, deployments, accountData, chainFetchGate} = core;
