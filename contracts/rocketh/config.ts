@@ -7,8 +7,6 @@ import type {
 	UserConfig,
 } from 'rocketh/types';
 
-// this one provide a protocol supporting private key as account
-import {privateKey} from '@rocketh/signer';
 import {parseEther} from 'viem';
 
 // ----------------------------------------------------------------------------
@@ -218,9 +216,6 @@ export const config = {
 			chain: 1,
 			scripts: productionScripts,
 		},
-	},
-	signerProtocols: {
-		privateKey,
 	},
 } as const satisfies UserConfig;
 
