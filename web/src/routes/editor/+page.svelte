@@ -102,7 +102,11 @@
 		navigator.clipboard
 			?.writeText(address.href)
 			.then(() => toast.success('Link copied'))
-			.catch(() => toast.info('Link is in the address bar'));
+			.catch(() =>
+				address.href === location.href
+					? toast.info('Link is in the address bar')
+					: toast.info('The link', {description: address.href}),
+			);
 	}
 
 	// Shown under the name on the canvas, so a composer can see whose melody it
