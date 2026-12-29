@@ -93,6 +93,22 @@ minimumReleaseAgeExclude:
   - zod-schema-for
 
 overrides:
+  # bleeps' own: pinned by the subgraph's graph-cli and by what it brings (gluegun,
+  # apisauce, oclif), tools here and in no built site. Same major version each, tried
+  # with graph codegen and build. Range keys: each disarms itself once its parent moves on.
+  'axios@<0.36.0': '^0.36.0'
+  'cross-spawn@>=7.0.0 <7.1.1': '^7.1.1'
+  'ejs@>=3.0.0 <3.1.10': '^3.1.10'
+  'glob@>=11.0.0 <11.1.0': '^11.1.0'
+  'immutable@>=5.0.0 <5.1.8': '^5.1.8'
+  'js-yaml@>=4.0.0 <4.3.2': '^4.3.2'
+  'semver@>=7.0.0 <7.8.6': '^7.8.6'
+  'undici@>=7.0.0 <7.30.1': '^7.30.1'
+  'yaml@>=2.0.0 <2.8.3': '^2.8.3'
+  # '-' takes decompress out (it can write outside its target, GHSA-hrh2-vp3x-79xf, no fixed
+  # version). Only `graph node` uses it, which nothing here runs. Remove this line once
+  # graph-cli has dropped it.
+  '@graphprotocol/graph-cli>decompress': '-'
   # '-' removes utf-8-validate (an optional native addon of ws) from the tree.
   # Moved here unchanged from package.json, where it carried no explanation.
   'utf-8-validate': '-'
@@ -103,3 +119,10 @@ overrides:
   # in zero files of the built client bundle. Range key rather than a bare name,
   # so it disarms itself once SvelteKit moves past 0.6.x: delete it then.
   'cookie@<0.7.0': '^0.7.0'
+  # Pinned exactly by what uses them, so no refresh reaches the fixed versions, and
+  # both are tools here, in no built site: ws (memory exhaustion, GHSA-37g9-w4hg-h9qr)
+  # by viem, whose browser build has none; postcss-selector-parser (slow on a crafted
+  # selector, GHSA-67xj-gfww-g738) by @tailwindcss/typography. Range keys: each
+  # disarms itself once its parent moves on, delete it then.
+  'ws@>=8.0.0 <8.23.0': '^8.23.0'
+  'postcss-selector-parser@>=6.0.0 <6.1.6': '^6.1.6'

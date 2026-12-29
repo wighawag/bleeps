@@ -1,15 +1,15 @@
-type Account @entity {
+type Account @entity(immutable: false) {
   id: ID!
   numBleeps: BigInt!
   bleeps: [Bleep!]! @derivedFrom(field: "owner")
 }
 
-type Bleep @entity {
+type Bleep @entity(immutable: false) {
   id: ID!
   owner: Account
 }
 
-type Melody @entity {
+type Melody @entity(immutable: false) {
   id: ID!
   owner: Account
   creator: Account!
@@ -32,7 +32,7 @@ type Melody @entity {
   # bleeps
 }
 
-type MelodyAuction @entity {
+type MelodyAuction @entity(immutable: false) {
   id: ID!
   melody: Melody!
   price: BigInt!
@@ -40,14 +40,14 @@ type MelodyAuction @entity {
   numBidders: BigInt!
 }
 
-type BleepsSummary @entity {
+type BleepsSummary @entity(immutable: false) {
   id: ID!
   numOwners: BigInt!
   numTokens: BigInt!
   numTransfers: BigInt!
 }
 
-type MelodiesSummary @entity {
+type MelodiesSummary @entity(immutable: false) {
   id: ID!
   numOwners: BigInt!
   numCreators: BigInt!
