@@ -18,7 +18,7 @@
 
 	type Props = {
 		result: MelodyIndexResult;
-		/** Shown first, greyed: this user's mints the index has not caught up with. */
+		/** Shown first, greyed: this user's mints the index does not list yet. */
 		pending?: PendingMelody[];
 		emptyMessage?: string;
 	};
@@ -55,10 +55,11 @@
 
 	// The index is authoritative for what exists, so a melody it already lists is
 	// not also shown as pending, however far behind the operation's own state is.
+	// Without an answer from the index, nothing says a minted one will be listed.
 	const stillPending = $derived(
 		result.step === 'Loaded'
 			? mergePendingMelodies(result.melodies, pending)
-			: pending,
+			: pending.filter((melody) => melody.mintedAt === undefined),
 	);
 
 	// Burned melodies (owner is the dead address) are filtered out of the view.
@@ -127,8 +128,15 @@
 		{#each stillPending as melody (melody.operationID)}
 			<li class="rounded-lg border border-dashed border-muted p-3 opacity-60">
 				<p class="flex items-center gap-2 text-sm">
-					<Spinner class="size-4" />
-					Minting {melody.name}...
+					<Spinner class="size-4 shrink-0" />
+					<span class="min-w-0 wrap-anywhere">
+						{#if melody.mintedAt === undefined}
+							Minting {melody.name}...
+						{:else}
+							{melody.name || 'Your melody'} is minted. It appears here within a minute
+							or so.
+						{/if}
+					</span>
 				</p>
 			</li>
 		{/each}

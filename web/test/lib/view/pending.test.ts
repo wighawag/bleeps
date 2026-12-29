@@ -28,13 +28,27 @@ describe('pendingMelodiesFrom', () => {
 		expect(pending).toHaveLength(1);
 	});
 
-	it('stops counting it once included', () => {
-		// the chain read is the source of truth from here; counting it again would
-		// show the melody twice until the operation is pruned
-		const pending = pendingMelodiesFrom({
+	it('keeps it once included, as minted, while the index may not have it', () => {
+		const operations = {
 			one: op({
-				state: {inclusion: 'Included', outcome: 'Success'},
+				state: {
+					inclusion: 'Included',
+					outcome: 'Success',
+					blockTimestamp: 1_700_000_000,
+				},
 			}),
+		};
+		const block = 1_700_000_000_000;
+		expect(pendingMelodiesFrom(operations, block + 90_000)).toEqual([
+			{operationID: 'one', name: 'a tune', mintedAt: block},
+		]);
+		// operations are kept for days: it does not promise that long
+		expect(pendingMelodiesFrom(operations, block + 200_000)).toEqual([]);
+	});
+
+	it('does not keep an included one whose block time is unknown', () => {
+		const pending = pendingMelodiesFrom({
+			one: op({state: {inclusion: 'Included', outcome: 'Success'}}),
 		});
 		expect(pending).toEqual([]);
 	});
@@ -180,6 +194,25 @@ describe('mergePendingMelodies', () => {
 			[{operationID: 'one', name: 'a tune'}],
 		);
 		expect(merged).toEqual([{operationID: 'one', name: 'a tune'}]);
+	});
+
+	it('knows an unnamed one by the time of its block', () => {
+		const unnamed = {operationID: 'one', name: '', mintedAt: 1_700_000_000_000};
+		const listed = (reservedAt: number) =>
+			({
+				id: '1',
+				creator: '0xabc',
+				minted: true,
+				revealed: true,
+				reservedAt,
+				melody: {name: '', slots: [], speed: 16},
+			}) as const;
+		expect(
+			mergePendingMelodies([listed(unnamed.mintedAt)] as never, [unnamed]),
+		).toEqual([]);
+		expect(mergePendingMelodies([listed(1)] as never, [unnamed])).toEqual([
+			unnamed,
+		]);
 	});
 
 	it('ignores unrevealed melodies, which have no name to match on', () => {

@@ -28,11 +28,11 @@ That state is a deployment we actually ship, not just a developer's half-configu
 
 ## Our own indexer (2026-12-29)
 
-`etherfold.ts` is that second file: an etherfold server folding the processor in `lib/melodies/indexer/` (`web/melody-indexer/README.md`). `PUBLIC_MELODY_INDEXER_URL` names it, and where that is empty `PUBLIC_SUBGRAPH_URL` still names the subgraph, until the subgraph is removed. The choice is the build's: an indexer that is configured and does not answer is `Failed`, not silently covered by the other. No page or component changed, and in the list's store only the message a developer sees.
+`etherfold.ts` is that second file: an etherfold server folding the processor in `lib/melodies/indexer/` (`web/melody-indexer/README.md`). `PUBLIC_MELODY_INDEXER_URL` names it, and where that is empty `PUBLIC_SUBGRAPH_URL` still names the subgraph, until the subgraph is removed. The choice is the build's: an indexer that is configured and does not answer is `Failed`, not silently covered by the other. No page changed; the list's store, only in the message a developer sees; `MelodyList`, only for the delay described below.
 
 It is a server and not the in-browser indexer the template offers (`lib/indexer/`): the history is five million blocks, which a visitor's tab would have to fetch from a public node.
 
-Of the text above, this supersedes: `subgraph.ts` is no longer the only file with GraphQL (`etherfold.ts` has its own), "`PUBLIC_SUBGRAPH_URL` empty" is now "both empty", and the `Unavailable` message names `PUBLIC_MELODY_INDEXER_URL`.
+Of the text above, this supersedes: `subgraph.ts` is no longer the only file with GraphQL (`etherfold.ts` has its own), "`PUBLIC_SUBGRAPH_URL` empty" is now "both empty", the `Unavailable` message names `PUBLIC_MELODY_INDEXER_URL`, and an operation no longer stops counting as pending when it is included: the indexer reads the chain once a minute, so a melody just minted is shown as minted and on its way until the index lists it, for three minutes at most.
 
 ## Consequences
 
