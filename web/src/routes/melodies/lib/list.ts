@@ -27,7 +27,7 @@ export function createMelodyList(params: {
 		return readable<MelodyIndexResult>({
 			step: 'Unavailable',
 			message: dev
-				? 'No melody indexer is configured. Set PUBLIC_SUBGRAPH_URL to list melodies.'
+				? 'No melody indexer is configured. Set PUBLIC_MELODY_INDEXER_URL to list melodies.'
 				: 'Browsing melodies is not available on this deployment. Composing, previewing and minting all still work.',
 		});
 	}

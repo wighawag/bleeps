@@ -1,12 +1,11 @@
 /**
  * The seam between the app and whatever is indexing melodies.
  *
- * Today that is a subgraph. It is not meant to stay one: the plan is our own
- * indexer, so nothing outside `lib/melodies/index/` knows about The Graph, its
- * query language or its response shape. Swapping the source is implementing
- * `MelodyIndex` once and changing where `createMelodyIndex` points.
+ * That is our own indexer (`./etherfold.ts`), or the subgraph it replaces
+ * (`./subgraph.ts`) until that is removed. Nothing outside `lib/melodies/index/`
+ * knows which, its query language or its response shape.
  *
- * `IndexedMelody` is deliberately the app's shape, not the subgraph's: ids are
+ * `IndexedMelody` is deliberately the app's shape, not the indexer's: ids are
  * strings because token ids are unbounded, timestamps are milliseconds because
  * that is what the rest of the app uses, and the melody data is already decoded
  * into slots so a consumer never touches `data1`/`data2`.

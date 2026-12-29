@@ -48,7 +48,7 @@ package.json                                               Bleeps' workspace scr
 pnpm-lock.yaml                                             the lockfile of Bleeps' own packages and dependencies
 pnpm-workspace.yaml                                        Bleeps' packages in the workspace: the common library, the subgraph, the booking service, workerd; workerd's and sharp's builds kept, as pnpm 10 ran them
 dev/zellij.kdl                                             the dev layout for Bleeps' services, compiling once before the node starts
-dev/ports.env                                              the booking service's port, PORT_BOOKING, and the externals' (graph-node's four, ipfs, postgres)
+dev/ports.env                                              the booking service's port, PORT_BOOKING, the melody indexer's, PORT_MELODY_INDEXER, and the externals' (graph-node's four, ipfs, postgres)
 scripts/run-e2e-tests.sh                                   the e2e stack for Bleeps' services, its node's process group stopped whole
 
 # The contracts: Bleeps, frozen as deployed
@@ -56,14 +56,15 @@ contracts/.env                                             the demo (Sepolia) de
 contracts/.prettierignore                                  the frozen Solidity and the data snapshots are not reformatted
 contracts/hardhat.config.ts                                the compiler settings that reproduce the mainnet deployment (solc 0.8.9, its optimizer and evm version)
 contracts/package.json                                     Bleeps' names, OpenZeppelin as deployed, the common library, the bytecode check; node:local keeps --hostname 0.0.0.0 after the launcher's fallback
-contracts/rocketh/config.ts                                the deployed roles (mainnet and the demo's), the sale's and the DAO's settings
+contracts/rocketh/config.ts                                the deployed roles (mainnet and the demo's), the sale's and the DAO's settings; the scripts of the in-process test chain
 contracts/slippy.config.js                                 the frozen contracts exempt from rules they can never satisfy
 contracts/test/js/utils/index.ts                           the fixtures deploy Bleeps, its DAO and its sale
 
 # The web package
 web/.env                                                   the melody indexer's and the booking service's URLs
-web/.env.localhost                                         the local chain's URL handed to the wallet, in the notation the app resolves; the booking service's URL on PORT_BOOKING; the melody index's subgraph URL in the same notation, on PORT_GRAPH_HTTP
-web/package.json                                           Bleeps' name and the common library; not jolly-roger's contracts package, which only the greetings' indexer tests (omitted) import
+web/.env.localhost                                         the local chain's URL handed to the wallet, in the notation the app resolves; the booking service's URL on PORT_BOOKING; the melody indexer's URL in the same notation, on PORT_MELODY_INDEXER, and the subgraph's, on PORT_GRAPH_HTTP
+web/package.json                                           Bleeps' name, its common library and its contracts package instead of jolly-roger's; the melodies' indexer (web/melody-indexer), its scripts, etherfold and esbuild
+web/.prettierignore                                        the melodies' indexer's build output is not reformatted
 web/tsconfig.json                                          the e2e suite type-checked too: e2e/ added to the stem's include
 web/playwright.config.ts                                   workers capped locally: Bleeps reads the one node far harder than the demo; the editor's on-chain renders run alone, after the rest
 web/src/web-config.json                                    the brand: Bleeps' name, description, URLs and identity links

@@ -14,7 +14,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 
 /**
  * bleeps' own dev services under localup (LD13 of jolly-roger's local dev
- * plan): the booking service keeps its Durable Objects in the state
+ * plan): the melodies' indexer runs on its port; the booking service keeps its Durable Objects in the state
  * generation, under the sale's address; graph-node, ipfs and postgres take
  * every port from dev/ports.env, follow the node on PORT_NODE, and are one
  * compose project per checkout (named from DEV_SESSION). Their volumes are
@@ -105,6 +105,21 @@ describe("the booking service's finality", async () => {
 		expect(defaultFinality('313370029089326')).toBe(2);
 		expect(defaultFinality('1337')).toBe(3);
 		expect(defaultFinality('11155111')).toBe(12);
+	});
+});
+
+describe("the melodies' indexer", () => {
+	it('runs in the dev layout, on the port the app asks', () => {
+		expect(read('dev/zellij.kdl')).toContain('args "melody-indexer:dev"');
+		expect(json('package.json').scripts['melody-indexer:dev']).toBe(
+			'grun --filter ./web melody-indexer:dev',
+		);
+		expect(portsEnv(read('dev/ports.env')).has('PORT_MELODY_INDEXER')).toBe(
+			true,
+		);
+		expect(
+			envLine(read('web/.env.localhost'), 'PUBLIC_MELODY_INDEXER_URL'),
+		).toBe('"//:${PORT_MELODY_INDEXER}/graphql"');
 	});
 });
 

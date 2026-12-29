@@ -23,7 +23,7 @@ describe('createMelodyList without an index', () => {
 	it('tells a visitor what still works and names no environment variable', () => {
 		const result = get(createMelodyList({index: undefined, query: {}}));
 		if (result.step !== 'Unavailable') throw new Error('expected Unavailable');
-		expect(result.message).not.toContain('PUBLIC_SUBGRAPH_URL');
+		expect(result.message).not.toContain('PUBLIC_');
 		expect(result.message).toContain('minting');
 	});
 
@@ -31,7 +31,7 @@ describe('createMelodyList without an index', () => {
 		environment.dev = true;
 		const result = get(createMelodyList({index: undefined, query: {}}));
 		if (result.step !== 'Unavailable') throw new Error('expected Unavailable');
-		expect(result.message).toContain('PUBLIC_SUBGRAPH_URL');
+		expect(result.message).toContain('PUBLIC_MELODY_INDEXER_URL');
 	});
 });
 

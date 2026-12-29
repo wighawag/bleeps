@@ -26,6 +26,14 @@ The list is polled rather than subscribed, because polling is the one thing ever
 
 That state is a deployment we actually ship, not just a developer's half-configured checkout, so it is its own result step. `Unavailable` is a build with no index at all, which is permanent until one is configured and is rendered as muted text; `Failed` is an index that exists and did not answer, which is rendered as an error. Collapsing the two would tell a visitor to demo.bleeps.art that something is broken when nothing is. The `Unavailable` message names `PUBLIC_SUBGRAPH_URL` only under `dev`, because in production the reader is a visitor who cannot set it and wants to know what still works.
 
+## Our own indexer (2026-12-29)
+
+`etherfold.ts` is that second file: an etherfold server folding the processor in `lib/melodies/indexer/` (`web/melody-indexer/README.md`). `PUBLIC_MELODY_INDEXER_URL` names it, and where that is empty `PUBLIC_SUBGRAPH_URL` still names the subgraph, until the subgraph is removed. The choice is the build's: an indexer that is configured and does not answer is `Failed`, not silently covered by the other. No page, component or store changed.
+
+It is a server and not the in-browser indexer the template offers (`lib/indexer/`): the history is five million blocks, which a visitor's tab would have to fetch from a public node.
+
+`PUBLIC_SUBGRAPH_URL` above is to be read as "both empty".
+
 ## Consequences
 
 The index is authoritative for what exists but always lags. A melody just minted is not in it yet, so `viewState` carries `pendingMelodies`, derived from this user's in-flight operations, and the list renders those first and greyed. An operation stops counting as pending the moment it is included, successful or not, because from then on the index is the source of truth and counting both would show the melody twice.
