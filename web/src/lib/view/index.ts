@@ -14,9 +14,10 @@ import {bleepsMode, type BleepsMode} from '#lib/sale/mode.js';
  * The last confirmed chain read, plus what this user has sent that is not in it,
  * and the melodies they minted that the list may not have yet.
  *
- * Without the overlay a mint looks inert: `onchainState` polls every 5s, so a
- * melody the user just paid for does not appear for up to five seconds, which
- * reads as a failure and invites a second attempt.
+ * Without the overlay a purchase looks inert: `onchainState` polls every 5s, so
+ * a Bleep the user just paid for does not appear for up to five seconds, which
+ * reads as a failure and invites a second attempt. A melody waits longer, for
+ * the indexer, about a minute.
  */
 export type BleepsView = BleepsState & {
 	/** How many of the 576 have an owner. */
@@ -61,8 +62,9 @@ export type PendingBleep = {
  * melody, or it is in trouble and a promise would be false.
  *
  * A dev chain's clock runs ahead of this one (each block is a second later than
- * the last, however fast they come), which only makes it last longer there. A visitor's clock that is
- * minutes wrong moves it likewise.
+ * the last, however fast they come), which only makes it last longer there. A
+ * visitor's clock that is slow does the same; one that is fast shortens it, and
+ * three minutes fast hides it.
  */
 const LISTED_WITHIN_MS = 3 * 60_000;
 
