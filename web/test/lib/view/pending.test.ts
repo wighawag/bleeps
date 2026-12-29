@@ -1,5 +1,9 @@
 import {describe, expect, it} from 'vitest';
-import {mergePendingMelodies, pendingMelodiesFrom} from '#lib/view/index.js';
+import {
+	mergePendingMelodies,
+	pendingBeside,
+	pendingMelodiesFrom,
+} from '#lib/view/index.js';
 
 function op(overrides: Record<string, unknown> = {}) {
 	return {
@@ -42,8 +46,22 @@ describe('pendingMelodiesFrom', () => {
 		expect(pendingMelodiesFrom(operations, block + 90_000)).toEqual([
 			{operationID: 'one', name: 'a tune', mintedAt: block},
 		]);
-		// operations are kept for days: it does not promise that long
+		// an operation can stay in storage for days: it does not promise that long
 		expect(pendingMelodiesFrom(operations, block + 200_000)).toEqual([]);
+	});
+
+	it('counts each unnamed one: they claim no name from each other', () => {
+		const unnamed = (operationID: string) =>
+			op({
+				metadata: {
+					type: 'functionCall',
+					functionName: 'reserveAndMint',
+					args: ['', 16, '0x00', '0x00', operationID],
+				},
+			});
+		expect(
+			pendingMelodiesFrom({one: unnamed('one'), two: unnamed('two')}),
+		).toHaveLength(2);
 	});
 
 	it('does not keep an included one whose block time is unknown', () => {
@@ -228,5 +246,19 @@ describe('mergePendingMelodies', () => {
 			[{operationID: 'one', name: 'a tune'}],
 		);
 		expect(merged).toHaveLength(1);
+	});
+});
+
+describe('pendingBeside', () => {
+	const minting = {operationID: 'one', name: 'a tune'};
+	const minted = {operationID: 'two', name: 'another', mintedAt: 1};
+
+	it('announces a minted melody only beside a list that will have it', () => {
+		const all = [minting, minted];
+		expect(pendingBeside({step: 'Loaded', melodies: []}, all)).toEqual(all);
+		expect(pendingBeside({step: 'Loading'}, all)).toEqual([minting]);
+		for (const step of ['Failed', 'Unavailable'] as const) {
+			expect(pendingBeside({step, message: ''}, all)).toEqual([minting]);
+		}
 	});
 });

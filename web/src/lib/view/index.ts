@@ -2,13 +2,17 @@ import {derived, type Readable} from 'svelte/store';
 import type {BleepsState, OnchainStateStore} from '#lib/onchain/state.js';
 import type {Schema} from '#lib/account/AccountData.js';
 import type {FieldReadable} from 'synqable';
-import type {IndexedMelody} from '#lib/melodies/index/types.js';
+import type {
+	IndexedMelody,
+	MelodyIndexResult,
+} from '#lib/melodies/index/types.js';
 import {bleepsMode, type BleepsMode} from '#lib/sale/mode.js';
 
 /**
  * The Bleeps world as the user should see it right now.
  *
- * The last confirmed chain read, plus the melodies this user has in flight.
+ * The last confirmed chain read, plus what this user has sent that is not in it,
+ * and the melodies they minted that the list may not have yet.
  *
  * Without the overlay a mint looks inert: `onchainState` polls every 5s, so a
  * melody the user just paid for does not appear for up to five seconds, which
@@ -57,7 +61,8 @@ export type PendingBleep = {
  * melody, or it is in trouble and a promise would be false.
  *
  * A dev chain's clock runs ahead of this one (each block is a second later than
- * the last, however fast they come), which only makes it last longer there.
+ * the last, however fast they come), which only makes it last longer there. A visitor's clock that is
+ * minutes wrong moves it likewise.
  */
 const LISTED_WITHIN_MS = 3 * 60_000;
 
@@ -95,9 +100,10 @@ type OperationEntry = {operationID: string; operation: OperationLike};
  * visible in the chain read.
  *
  * Anything already included is excluded, successful or not: the chain read is
- * the source of truth once a transaction is in a block, and counting an included
- * mint again would show the melody twice. The tx-observer refreshes onchain state
- * on inclusion, so the handover is immediate.
+ * the source of truth once a transaction is in a block, and the tx-observer
+ * refreshes it on inclusion, so the handover is immediate. That is for what the
+ * app reads from the chain (Bleeps); melodies come from the indexer, which is
+ * later (`pendingMelodiesFrom`).
  */
 function isInFlight(operation: OperationLike): boolean {
 	const state = operation.state;
@@ -233,6 +239,7 @@ function melodyNameOf(entry: OperationEntry): string {
  * concerned: `_nameHashes` makes a name permanently unique, so of two in-flight
  * mints claiming one name at most one can succeed. Two clicks on Mint, or a
  * resubmission that landed as its own operation, must therefore show up once.
+ * Unnamed melodies claim nothing, so each of them counts.
  */
 export function pendingMelodiesFrom(
 	operations: Record<string, OperationLike> | undefined,
@@ -246,7 +253,10 @@ export function pendingMelodiesFrom(
 				: now - mintedAt < LISTED_WITHIN_MS;
 		},
 	);
-	return latestPerKey(entries, melodyNameOf).map((entry) => {
+	return latestPerKey(
+		entries,
+		(entry) => melodyNameOf(entry) || entry.operationID,
+	).map((entry) => {
 		const mintedAt = succeededAt(entry.operation);
 		return {
 			operationID: entry.operationID,
@@ -283,6 +293,19 @@ export function mergePendingMelodies(
 			? !unnamedAt.has(melody.mintedAt)
 			: !indexedNames.has(melody.name),
 	);
+}
+
+/**
+ * The pending melodies to show beside what the index answered. Without an answer
+ * nothing says a minted one will be listed, so only those still being minted.
+ */
+export function pendingBeside(
+	result: MelodyIndexResult,
+	pending: readonly PendingMelody[],
+): PendingMelody[] {
+	return result.step === 'Loaded'
+		? mergePendingMelodies(result.melodies, pending)
+		: pending.filter((melody) => melody.mintedAt === undefined);
 }
 
 /**

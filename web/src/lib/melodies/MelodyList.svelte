@@ -11,7 +11,7 @@
 	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import FlameIcon from '@lucide/svelte/icons/flame';
 	import type {MelodyIndexResult} from './index';
-	import {mergePendingMelodies, type PendingMelody} from '#lib/view/index.js';
+	import {pendingBeside, type PendingMelody} from '#lib/view/index.js';
 	import {getAppContext, params} from '#lib';
 	import {melodyPlayer, toggleMelodyPlay} from './play';
 	import {allowBurnParam, burnMelody, filterBurned} from './burn';
@@ -55,12 +55,7 @@
 
 	// The index is authoritative for what exists, so a melody it already lists is
 	// not also shown as pending, however far behind the operation's own state is.
-	// Without an answer from the index, nothing says a minted one will be listed.
-	const stillPending = $derived(
-		result.step === 'Loaded'
-			? mergePendingMelodies(result.melodies, pending)
-			: pending.filter((melody) => melody.mintedAt === undefined),
-	);
+	const stillPending = $derived(pendingBeside(result, pending));
 
 	// Burned melodies (owner is the dead address) are filtered out of the view.
 	// Computed from the loaded result so the empty-state check agrees with what
