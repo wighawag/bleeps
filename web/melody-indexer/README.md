@@ -34,7 +34,7 @@ pnpm melody-indexer:build demo      # web/melody-indexer/.generated/demo/
    pnpm --filter ./web melody-indexer:compare https://etherfold.etherplay.io/bleeps-demo/graphql https://subgraphs.etherplay.io/sepolia/subgraphs/name/bleeps-sepolia
    ```
 
-3. **The site.** Merge into `main`, which changes no site by itself (the variable is empty), then `demo`, with `PUBLIC_MELODY_INDEXER_URL=https://etherfold.etherplay.io/bleeps-demo/graphql` set where the demo's build gets `PUBLIC_SUBGRAPH_URL` today. Leave that one set. Back: empty the new variable and publish again, and the list comes from the subgraph.
+3. **The site.** Vercel publishes both sites, `main` at bleeps.art and `demo` at demo.bleeps.art. Merge into `main`: bleeps.art is built again and behaves as before, having no melodies. Then, where the demo's build gets `PUBLIC_SUBGRAPH_URL` today, add `PUBLIC_MELODY_INDEXER_URL=https://etherfold.etherplay.io/bleeps-demo/graphql`, leave the other set, and bring `demo` to `main`. Without the variable the demo keeps asking the subgraph. Back: remove the variable and build the demo again.
 4. **Another day, the subgraph removed**, once the list has been on the indexer for a while. In one change:
    - `subgraph/`, its line in `pnpm-workspace.yaml`, and the overrides graph-cli's dependencies needed there;
    - the root scripts `externals`, `externals:down` and `subgraph:*`, and `externals.sh down` in `stop`;
