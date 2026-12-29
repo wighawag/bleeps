@@ -8,7 +8,7 @@ import type {IndexedMelody, MelodyIndex, MelodyQuery} from './types';
  * A `MelodyIndex` backed by a subgraph.
  *
  * Our own indexer replaces it (`./etherfold.ts`); it is the fallback until it is
- * removed, which is deleting this file. Everything it returns is already in the
+ * removed (`web/melody-indexer/README.md` lists what goes with it). Everything it returns is already in the
  * app's shape.
  */
 

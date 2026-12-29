@@ -9,8 +9,8 @@ import type {IndexedMelody, MelodyIndex, MelodyQuery} from './types';
  * (`etherfold run`) folding `#lib/melodies/indexer/processor.js`, asked over its
  * GraphQL, whose schema is that processor's entity.
  *
- * It shares nothing with `./subgraph.ts`, so that removing the subgraph is
- * deleting that file.
+ * It shares nothing with `./subgraph.ts`, so that one can be deleted without
+ * touching this file.
  */
 
 /** A row of the processor's `melody` entity, as far as the list reads it. */
