@@ -1,4 +1,6 @@
 <script lang="ts">
+	import {NO_WEBSITE, pageAddress} from '#lib/core/connection/page-address.js';
+	import {canonicalURL} from '../../web-config.json';
 	import {writable} from 'svelte/store';
 	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
 	import {Button} from '#lib/shadcn/ui/button/index.js';
@@ -91,9 +93,14 @@
 	function share() {
 		const encoded = encodeMelodyToString($melody);
 		location.hash = `melody=${encoded}`;
-		const url = location.href;
+		// the website's, in a packaged app
+		const address = pageAddress(canonicalURL);
+		if (!address.href) {
+			toast.info(NO_WEBSITE);
+			return;
+		}
 		navigator.clipboard
-			?.writeText(url)
+			?.writeText(address.href)
 			.then(() => toast.success('Link copied'))
 			.catch(() => toast.info('Link is in the address bar'));
 	}
