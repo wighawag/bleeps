@@ -46,7 +46,8 @@ async function stop() {
 	if (!running || running.exitCode !== null || running.signalCode !== null)
 		return;
 	const gone = new Promise((resolve) => running.once('exit', resolve));
-	running.kill('SIGTERM');
+	// its state is in memory, so there is nothing for it to finish
+	running.kill('SIGKILL');
 	await gone;
 }
 
@@ -80,24 +81,36 @@ function start({bundle, source}) {
 	return started;
 }
 
+// set before the indexer is stopped, so the loop below does not start another
+let ending = false;
 for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
-	process.on(signal, () => void stop().then(() => process.exit(0)));
+	process.on(signal, () => {
+		ending = true;
+		void stop().then(() => process.exit(0));
+	});
 }
 
 /** @type {string | undefined} */
 let running;
 let said = false;
-for (;;) {
+while (!ending) {
 	const wanted = fingerprint();
 	if (!wanted && !child && !said) {
 		console.log(`waiting for contracts/deployments/${deployment} ...`);
 		said = true;
 	}
 	if (wanted && (!child || wanted !== running)) {
-		await stop();
-		child = start(await buildMelodyIndexer(deployment));
-		running = wanted;
-		said = false;
+		try {
+			await stop();
+			const built = await buildMelodyIndexer(deployment);
+			if (ending) break;
+			child = start(built);
+			running = wanted;
+			said = false;
+		} catch (error) {
+			// a deployment being rewritten, or a processor being edited
+			console.error(error);
+		}
 	}
 	await wait(2000);
 }

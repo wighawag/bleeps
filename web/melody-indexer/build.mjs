@@ -64,7 +64,11 @@ export async function buildMelodyIndexer(
 		logLevel: 'warning',
 		outfile: bundle,
 	});
-	const {createProcessor} = await import(pathToFileURL(bundle).href);
+	// the query, because a module is imported once per URL and the dev server builds
+	// again in one process
+	const {createProcessor} = await import(
+		`${pathToFileURL(bundle).href}?built=${Date.now()}`
+	);
 	const source = JSON.stringify(
 		melodySource(deployed, createProcessor()),
 		null,

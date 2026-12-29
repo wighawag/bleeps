@@ -88,6 +88,13 @@ for (const mine of a) {
 	}
 }
 for (const id of byId.keys()) differ(`melody ${id}: not in the indexer`);
+// Most recent first in both. Melodies of one block have the same time, and only
+// the indexer orders those, so the subgraph's are put in its order first.
+b.sort(
+	(x, y) =>
+		Number(y.reserveTimestamp) - Number(x.reserveTimestamp) ||
+		Number(y.id) - Number(x.id),
+);
 /** @param {Record<string, unknown>[]} list */
 const order = (list) => list.map((m) => m.id).join(' ');
 if (order(a) !== order(b)) differ(`order: ${order(a)} / ${order(b)}`);

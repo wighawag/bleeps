@@ -9,9 +9,9 @@ import type {
 /**
  * A list of melodies from the index, refreshed on a timer.
  *
- * Polled rather than subscribed because the index is being replaced (see
- * lib/melodies/index/types.ts) and polling is the one thing every backend can
- * do. When our own indexer arrives with a push channel, this is where it lands.
+ * Polled rather than subscribed because polling is the one thing every backend
+ * can do (see lib/melodies/index/types.ts). A push channel, once the subgraph is
+ * gone, would land here.
  */
 export function createMelodyList(params: {
 	index: MelodyIndex | undefined;

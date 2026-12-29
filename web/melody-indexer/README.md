@@ -15,7 +15,7 @@ The list of melodies (`/melodies`, and the owner's in `/me`) comes from an index
 
 ## On a dev chain
 
-`pnpm start` runs it in its "melody indexer" pane (`pnpm melody-indexer:dev`), on `PORT_MELODY_INDEXER` (`dev/ports.env`), following the node on `PORT_NODE`. Its state is in memory: a restarted node is a new chain, and it starts again from there once the contracts are deployed. No container is needed.
+`pnpm start` runs it in its "melody indexer" pane (`pnpm melody-indexer:dev`), on `PORT_MELODY_INDEXER` (`dev/ports.env`), following the node on `PORT_NODE`. Its state is in memory: a restarted node is a new chain, and it starts again from there once the contracts are deployed. An edit to the processor is taken up when you restart the pane. No container is needed.
 
 ## On a server
 
@@ -27,7 +27,7 @@ pnpm melody-indexer:build demo      # web/melody-indexer/.generated/demo/
 
 ## Going live, and the way back
 
-1. **The box.** Merge etherplay-boxes' `bleeps-demo` app and converge `etherplay-01`. Wait until `https://etherfold.etherplay.io/bleeps-demo/status` has `lastToBlock` at `latestBlock`: before that it answers with the melodies it has reached, so an empty or a short list. Back: remove the app and converge; no other app is affected.
+1. **The box.** Merge etherplay-boxes' `bleeps-demo` app and converge `etherplay-01`. Wait until `https://etherfold.etherplay.io/bleeps-demo/status` has `lastToBlock` at `latestBlock`: before that it answers with the melodies it has reached, so an empty or a short list. Back: remove the app and converge; no other app is affected. Once the site uses it (step 3), undo step 3 first.
 2. **Compare**, live against live; it must say 0 differences:
 
    ```bash
@@ -40,7 +40,7 @@ pnpm melody-indexer:build demo      # web/melody-indexer/.generated/demo/
    - the root scripts `externals`, `externals:down` and `subgraph:*`, and `externals.sh down` in `stop`;
    - `dev/docker-compose-subgraph.yml`, `dev/externals.sh`, `dev/compose.sh`, and `PORT_GRAPH_*`, `PORT_IPFS` and `PORT_POSTGRES` in `dev/ports.env`;
    - the root `.env`'s subgraph block and `.env.demo`;
-   - `PUBLIC_SUBGRAPH_URL` (`web/.env`, `web/.env.localhost`, `index.env.ts`, `index.ts`), `web/src/lib/melodies/index/subgraph.ts` and its test, `compare.mjs` and its script;
+   - `PUBLIC_SUBGRAPH_URL` (`web/.env`, `web/.env.localhost`, `index.env.ts`, `index.ts`), and the variable in Vercel's settings; `web/src/lib/melodies/index/subgraph.ts`, its test and the fallback's in `choice.test.ts`; `compare.mjs` and its script;
    - `web/test/dev-services.test.ts`: its `the subgraph` and `the externals` blocks;
    - the README's container runtime, `externals` and subgraph sections, and the entries of `.offshoot-divergences` that name them;
    - then the hosted subgraph itself, which old builds of the demo still ask.
