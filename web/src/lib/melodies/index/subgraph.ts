@@ -7,9 +7,9 @@ import type {IndexedMelody, MelodyIndex, MelodyQuery} from './types';
 /**
  * A `MelodyIndex` backed by a subgraph.
  *
- * The only file in the app that knows GraphQL. Everything it returns is already
- * in the app's shape, so replacing this with our own indexer is one new file
- * implementing `MelodyIndex` plus a change of import.
+ * Our own indexer replaces it (`./etherfold.ts`); it is the fallback until it is
+ * removed (`web/melody-indexer/README.md` lists what goes with it). Everything it returns is already in the
+ * app's shape.
  */
 
 /** What the subgraph gives back, before it is turned into an IndexedMelody. */

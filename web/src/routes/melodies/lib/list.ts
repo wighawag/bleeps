@@ -9,9 +9,9 @@ import type {
 /**
  * A list of melodies from the index, refreshed on a timer.
  *
- * Polled rather than subscribed because the index is being replaced (see
- * lib/melodies/index/types.ts) and polling is the one thing every backend can
- * do. When our own indexer arrives with a push channel, this is where it lands.
+ * Polled rather than subscribed because polling is the one thing every backend
+ * can do (docs/adr/0004). A push channel, once the subgraph is
+ * gone, would land here.
  */
 export function createMelodyList(params: {
 	index: MelodyIndex | undefined;
@@ -27,7 +27,7 @@ export function createMelodyList(params: {
 		return readable<MelodyIndexResult>({
 			step: 'Unavailable',
 			message: dev
-				? 'No melody indexer is configured. Set PUBLIC_SUBGRAPH_URL to list melodies.'
+				? 'No melody indexer is configured. Set PUBLIC_MELODY_INDEXER_URL to list melodies.'
 				: 'Browsing melodies is not available on this deployment. Composing, previewing and minting all still work.',
 		});
 	}

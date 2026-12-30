@@ -50,7 +50,7 @@ If you decide to use `yarn` you ll have to remove the script "preinstall" that b
 
 #### a container runtime with compose (docker or podman)
 
-A compose runtime is used to set up the external services (a [subgraph](https://thegraph.com) node and the ipfs node and postgres it needs), defined in `dev/docker-compose-subgraph.yml`.
+Only needed to run the [subgraph](https://thegraph.com) locally, which `pnpm start` no longer does: the melodies are listed by [our own indexer](web/melody-indexer/README.md). A compose runtime sets up the external services (a subgraph node and the ipfs node and postgres it needs), defined in `dev/docker-compose-subgraph.yml`.
 
 The scripts call `dev/compose.sh`, which picks the runtime for you:
 
@@ -84,14 +84,15 @@ This opens a [Zellij](https://zellij.dev/) session (`dev/zellij.kdl`), each proc
 2. common lib: watching for changes and recompiling to js.
 3. booking service: the sale's booking service (`wrangler dev`).
 4. contracts: a local node behind purgatory, the faucet, and the contracts compiled, deployed and built again on every change.
-5. indexing: the external services (graph-node, ipfs, postgres, see `pnpm externals` below), and the subgraph deployed again on every change.
+5. melody indexer: the server that lists the melodies ([`web/melody-indexer`](web/melody-indexer/README.md)), started again when their contract or the chain changes.
 
-`pnpm stop` closes the session and brings the containers down. [`dev/README.md`](dev/README.md) says more about the dev stack this repo inherits from its template: the ports and how to move them, running several checkouts side by side with `pnpm localup start`, and what to do when a browser wallet signs with a stale nonce after the local chain restarted.
+`pnpm stop` closes the session and brings down the containers of `pnpm externals`, if there are any. [`dev/README.md`](dev/README.md) says more about the dev stack this repo inherits from its template: the ports and how to move them, running several checkouts side by side with `pnpm localup start`, and what to do when a browser wallet signs with a stale nonce after the local chain restarted.
 
-The external services alone (ipfs, postgres and the graph node):
+To list the melodies from the subgraph instead, as the app can still be told to, run the external services (ipfs, postgres and the graph node) and the subgraph, each in its own terminal, with `PUBLIC_MELODY_INDEXER_URL=` in `web/.env.localhost.local`:
 
 ```bash
 pnpm externals
+pnpm subgraph:deploy:local:watch
 ```
 
 The external services do not outlive the shell that runs them: `pnpm externals` (`dev/externals.sh up`) brings its containers and their volumes down when it ends, whether by Ctrl-C, by its zellij pane being closed, or by `pnpm stop`. A graph-node left behind would otherwise keep polling whatever chain is next on the node's port (`PORT_NODE`, 8546). If containers were left over anyway (the shell was killed with SIGKILL, or the machine rebooted), `pnpm externals:down` or `pnpm stop` removes them. The compose project is named after the package (`name` in package.json), or under localup after the checkout's session (`DEV_SESSION`), so two checkouts never share containers; `COMPOSE_PROJECT_NAME` overrides both. Earlier versions used compose's default, `dev`, so containers left from those (named `dev-graph-node-1` and so on) are removed once with `COMPOSE_PROJECT_NAME=dev pnpm externals:down`, after checking that no other repo's indexer runs under that name.
@@ -133,6 +134,16 @@ If network is a live network, a mnemonic and url will be required. the following
 - `MNEMONIC_<network name>`
 - `ETH_NODE_URI_<network name>`
   <br/><br/>
+
+`pnpm melody-indexer:dev`
+
+This runs the server that lists the melodies of the local chain, on `PORT_MELODY_INDEXER`.
+<br/><br/>
+
+`pnpm melody-indexer:build <network>`
+
+This builds what a server needs to list the melodies of the network specified ([`web/melody-indexer`](web/melody-indexer/README.md) says how it goes live).
+<br/><br/>
 
 `pnpm subgraph:deploy:local:watch`
 
@@ -177,7 +188,7 @@ This stops and removes the container services and their volumes, first stopping 
 <br/><br/>
 
 `pnpm start`
-It will spawn everything needed to get started, external services, a web server, watch/build the common library, the web app, the contracts and the subgraph.
+It will spawn everything needed to get started: a web server, the melodies' indexer, and watch/build the common library, the web app and the contracts.
 <br/><br/>
 
 ## where env variables come from
@@ -189,7 +200,8 @@ Each package that runs ldenv (`contracts`, `web`, `subgraph`, `booking-service`)
 A network is a mode: `<network>` below names the contracts' deployment folder (`contracts/deployments/<network>`) and the `.env.<network>` files ldenv loads (see "where env variables come from" above). `demo` is the Sepolia deployment. Secrets go in `.env.local` or `.env.<network>.local` files, which git ignores.
 
 - **The contracts**: `pnpm contracts:deploy <network>`, with `ETH_NODE_URI_<network>` and `MNEMONIC_<network>` set (`contracts/.env` says where), then `pnpm contracts:verify <network>` to verify them on an explorer (`contracts/.env` names the Etherscan key).
-- **The subgraph**: `pnpm subgraph:deploy <network>`, with `SUBGRAPH_DEPLOY_KEY` set, and `SUBGRAPH_NAME`, `GRAPH_DEPLOY_ENDPOINT` and `IPFS_URL` naming the graph node to deploy to (the root `.env.demo` has them for `demo`). It refuses to run on uncommitted changes, since it labels the version with the commit.
+- **The melodies' indexer**: `pnpm melody-indexer:build <network>`, then a server ([`web/melody-indexer`](web/melody-indexer/README.md)), named to the web app by `PUBLIC_MELODY_INDEXER_URL`.
+- **The subgraph**, the fallback: `pnpm subgraph:deploy <network>`, with `SUBGRAPH_DEPLOY_KEY` set, and `SUBGRAPH_NAME`, `GRAPH_DEPLOY_ENDPOINT` and `IPFS_URL` naming the graph node to deploy to (the root `.env.demo` has them for `demo`). It refuses to run on uncommitted changes, since it labels the version with the commit.
 - **The booking service**: `pnpm booking-service:deploy <network>` (a Cloudflare worker, deployed with wrangler).
 - **The web app**: `pnpm build <network>` builds the common library, exports the contracts' deployment and builds the static site into `web/build`; `pnpm serve` serves it locally. `vercel.json` makes Vercel do the same (`pnpm install`, `pnpm build`, `web/build`).
 

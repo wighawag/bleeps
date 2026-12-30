@@ -2,17 +2,22 @@ import {derived, type Readable} from 'svelte/store';
 import type {BleepsState, OnchainStateStore} from '#lib/onchain/state.js';
 import type {Schema} from '#lib/account/AccountData.js';
 import type {FieldReadable} from 'synqable';
-import type {IndexedMelody} from '#lib/melodies/index/types.js';
+import type {
+	IndexedMelody,
+	MelodyIndexResult,
+} from '#lib/melodies/index/types.js';
 import {bleepsMode, type BleepsMode} from '#lib/sale/mode.js';
 
 /**
  * The Bleeps world as the user should see it right now.
  *
- * The last confirmed chain read, plus the melodies this user has in flight.
+ * The last confirmed chain read, plus what this user has sent that is not in it,
+ * and the melodies they minted that the list may not have yet.
  *
- * Without the overlay a mint looks inert: `onchainState` polls every 5s, so a
- * melody the user just paid for does not appear for up to five seconds, which
- * reads as a failure and invites a second attempt.
+ * Without the overlay a purchase looks inert: `onchainState` polls every 5s, so
+ * a Bleep the user just paid for does not appear for up to five seconds, which
+ * reads as a failure and invites a second attempt. A melody waits longer, for
+ * the indexer, about a minute.
  */
 export type BleepsView = BleepsState & {
 	/** How many of the 576 have an owner. */
@@ -23,7 +28,7 @@ export type BleepsView = BleepsState & {
 	 * have to know about them; this is for drawing them as unsettled.
 	 */
 	pendingBleeps: PendingBleep[];
-	/** Melodies this user has submitted that the chain has not confirmed yet. */
+	/** Melodies this user has submitted that the list may not have yet. */
 	pendingMelodies: PendingMelody[];
 	/**
 	 * Whether there is a sale to run, worked out from the chain rather than
@@ -35,6 +40,12 @@ export type BleepsView = BleepsState & {
 export type PendingMelody = {
 	operationID: string;
 	name: string;
+	/**
+	 * When the chain included it, in ms; absent while it waits for that. Minted,
+	 * it is still pending for the list, whose indexer reads the chain about once a
+	 * minute.
+	 */
+	mintedAt?: number;
 };
 
 export type PendingBleep = {
@@ -44,6 +55,18 @@ export type PendingBleep = {
 	/** Who it is being bought for. */
 	to: `0x${string}`;
 };
+
+/**
+ * How long after its block a minted melody is announced as on its way to the
+ * list. The indexer is at most about a minute behind; past this, it has the
+ * melody, or it is in trouble and a promise would be false.
+ *
+ * A dev chain's clock runs ahead of this one (each block is a second later than
+ * the last, however fast they come), which only makes it last longer there. A
+ * visitor's clock that is slow does the same; one that is fast shortens it, and
+ * three minutes fast hides it.
+ */
+const LISTED_WITHIN_MS = 3 * 60_000;
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 
@@ -69,7 +92,7 @@ type OperationLike = {
 	 */
 	attempts?: {nonce?: number; broadcastTimestampMs?: number}[];
 	/** Observer-owned, and no longer nested under a stored intent. */
-	state?: {outcome?: string; inclusion?: string};
+	state?: {outcome?: string; inclusion?: string; blockTimestamp?: number};
 };
 
 type OperationEntry = {operationID: string; operation: OperationLike};
@@ -79,9 +102,10 @@ type OperationEntry = {operationID: string; operation: OperationLike};
  * visible in the chain read.
  *
  * Anything already included is excluded, successful or not: the chain read is
- * the source of truth once a transaction is in a block, and counting an included
- * mint again would show the melody twice. The tx-observer refreshes onchain state
- * on inclusion, so the handover is immediate.
+ * the source of truth once a transaction is in a block, and the tx-observer
+ * refreshes it on inclusion, so the handover is immediate. That is for what the
+ * app reads from the chain (Bleeps); melodies come from the indexer, which is
+ * later (`pendingMelodiesFrom`).
  */
 function isInFlight(operation: OperationLike): boolean {
 	const state = operation.state;
@@ -108,18 +132,31 @@ export function inFlightOperations(
 	operations: Record<string, OperationLike> | undefined,
 	functionNames: string[],
 ): OperationEntry[] {
-	const entries: OperationEntry[] = [];
-	for (const operationID of Object.keys(operations ?? {})) {
-		const operation = operations![operationID];
-		if (
-			operation.metadata?.type === 'functionCall' &&
-			functionNames.includes(operation.metadata.functionName ?? '') &&
-			isInFlight(operation)
-		) {
-			entries.push({operationID, operation});
-		}
-	}
-	return entries;
+	return operationsCalling(operations, functionNames).filter(({operation}) =>
+		isInFlight(operation),
+	);
+}
+
+function operationsCalling(
+	operations: Record<string, OperationLike> | undefined,
+	functionNames: string[],
+): OperationEntry[] {
+	return Object.entries(operations ?? {})
+		.map(([operationID, operation]) => ({operationID, operation}))
+		.filter(
+			({operation}) =>
+				operation.metadata?.type === 'functionCall' &&
+				functionNames.includes(operation.metadata.functionName ?? ''),
+		);
+}
+
+/** When the chain included this operation, in ms, if it succeeded. */
+function succeededAt({state}: OperationLike): number | undefined {
+	return state?.inclusion === 'Included' &&
+		state.outcome === 'Success' &&
+		state.blockTimestamp !== undefined
+		? state.blockTimestamp * 1000
+		: undefined;
 }
 
 /**
@@ -195,32 +232,49 @@ function melodyNameOf(entry: OperationEntry): string {
 }
 
 /**
- * The melodies this user has submitted and the chain has not caught up with.
+ * The melodies this user has submitted that the list may not have yet: those
+ * the chain has not included, and those it has just included, which the indexer
+ * reads up to a minute later. Without the second, a melody would vanish from the
+ * page at the moment it is minted, and `Yours` would say none was.
  *
  * Keyed by NAME, because that is the melody's identity as far as the contract is
  * concerned: `_nameHashes` makes a name permanently unique, so of two in-flight
  * mints claiming one name at most one can succeed. Two clicks on Mint, or a
  * resubmission that landed as its own operation, must therefore show up once.
+ * Unnamed melodies claim nothing, so each of them counts.
  */
 export function pendingMelodiesFrom(
 	operations: Record<string, OperationLike> | undefined,
+	now = Date.now(),
 ): PendingMelody[] {
-	const entries = inFlightOperations(operations, ['reserveAndMint']);
-	return latestPerKey(entries, melodyNameOf).map((entry) => ({
-		operationID: entry.operationID,
-		name: melodyNameOf(entry),
-	}));
+	const entries = operationsCalling(operations, ['reserveAndMint']).filter(
+		({operation}) => {
+			const mintedAt = succeededAt(operation);
+			return mintedAt === undefined
+				? isInFlight(operation)
+				: now - mintedAt < LISTED_WITHIN_MS;
+		},
+	);
+	return latestPerKey(
+		entries,
+		(entry) => melodyNameOf(entry) || entry.operationID,
+	).map((entry) => {
+		const mintedAt = succeededAt(entry.operation);
+		return {
+			operationID: entry.operationID,
+			name: melodyNameOf(entry),
+			...(mintedAt === undefined ? {} : {mintedAt}),
+		};
+	});
 }
 
 /**
  * Pending melodies merged onto what the index returned.
  *
- * The index is authoritative for what exists, and it lags: an operation stops
- * counting as pending the moment it is included, but the indexer only catches up
- * seconds later. The reverse overlap happens too, whenever the indexer is
- * quicker than the transaction observer's next poll, and then the same melody is
- * both listed and pending. The index wins, since it is describing a melody that
- * demonstrably exists.
+ * The index is authoritative for what exists, and it lags, by up to a minute.
+ * Once it has a melody, that melody is both listed and pending, and the index
+ * wins. A melody is known by its name, which is unique; one without a name, by
+ * the time of the block that minted it.
  */
 export function mergePendingMelodies(
 	indexed: readonly IndexedMelody[],
@@ -231,7 +285,29 @@ export function mergePendingMelodies(
 			.map((melody) => melody.melody?.name)
 			.filter((name): name is string => !!name),
 	);
-	return pending.filter((melody) => !indexedNames.has(melody.name));
+	const unnamedAt = new Set(
+		indexed
+			.filter((melody) => melody.melody?.name === '')
+			.map((melody) => melody.reservedAt),
+	);
+	return pending.filter((melody) =>
+		melody.name === '' && melody.mintedAt !== undefined
+			? !unnamedAt.has(melody.mintedAt)
+			: !indexedNames.has(melody.name),
+	);
+}
+
+/**
+ * The pending melodies to show beside what the index answered. Without an answer
+ * nothing says a minted one will be listed, so only those still being minted.
+ */
+export function pendingBeside(
+	result: MelodyIndexResult,
+	pending: readonly PendingMelody[],
+): PendingMelody[] {
+	return result.step === 'Loaded'
+		? mergePendingMelodies(result.melodies, pending)
+		: pending.filter((melody) => melody.mintedAt === undefined);
 }
 
 /**

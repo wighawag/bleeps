@@ -53,15 +53,9 @@ layout {
 		}
 	}
 
-	pane name="indexing" split_direction="vertical" {
-		pane name="graph-node + ipfs + postgres" command="grun"  {
-			args "externals"
-		}
-		pane name="subgraph deploy" command="grun"  {
-			args "subgraph:deploy:local:watch"
-		}
-		pane name="subgraph schema" command="grun"  {
-			args "subgraph:schema:watch"
+	pane split_direction="vertical" {
+		pane name="melody indexer" command="grun"  {
+			args "melody-indexer:dev"
 		}
 	}
 }

@@ -205,6 +205,12 @@ export const config = {
 				autoMine: true,
 			},
 		},
+		// The chain in a test's own process (`utils/in-process-chain.ts`): the
+		// mocks and the melodies, and no sale to wait for.
+		ephemeral: {
+			chain: 31337,
+			scripts: testScripts,
+		},
 		// Sepolia. Bleeps are sold out on mainnet, so `demo` runs the sale itself
 		// in order to keep the full experience reachable. See
 		// docs/adr/0001-dev-only-sale-and-distribution.md.
