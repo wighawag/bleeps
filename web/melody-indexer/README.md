@@ -39,8 +39,8 @@ pnpm melody-indexer:build demo      # web/melody-indexer/.generated/demo/
    - `subgraph/`, its line in `pnpm-workspace.yaml`, and the overrides graph-cli's dependencies needed there;
    - the root scripts `externals`, `externals:down` and `subgraph:*`, and `externals.sh down` in `stop`;
    - `dev/docker-compose-subgraph.yml`, `dev/externals.sh`, `dev/compose.sh`, and `PORT_GRAPH_*`, `PORT_IPFS` and `PORT_POSTGRES` in `dev/ports.env`;
-   - the root `.env`'s subgraph block and `.env.demo`;
-   - `PUBLIC_SUBGRAPH_URL` (`web/.env`, `web/.env.localhost`, `index.env.ts`, `index.ts`), and the variable in Vercel's settings; `web/src/lib/melodies/index/subgraph.ts`, its test and the fallback's in `choice.test.ts`; `compare.mjs` and its script;
+   - the root `.env`'s subgraph block and the root `.env.demo` (not `web/.env.demo`, which names the indexer);
+   - `PUBLIC_SUBGRAPH_URL` (`web/.env`, `web/.env.localhost`, the comment of `web/.env.demo`, `index.env.ts`, `index.ts`), and the variable in Vercel's settings; `web/src/lib/melodies/index/subgraph.ts`, its test and the fallback's in `choice.test.ts`; `compare.mjs` and its script;
    - `web/test/dev-services.test.ts`: its `the subgraph` and `the externals` blocks;
    - the README's container runtime, `externals` and subgraph sections, and the entries of `.offshoot-divergences` that name them;
    - then the hosted subgraph itself, which old builds of the demo still ask.

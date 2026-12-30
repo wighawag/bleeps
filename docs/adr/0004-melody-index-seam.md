@@ -32,7 +32,7 @@ That state is a deployment we actually ship, not just a developer's half-configu
 
 It is a server and not the in-browser indexer the template offers (`lib/indexer/`): the history is five million blocks, which a visitor's tab would have to fetch from a public node.
 
-Of the text above, this supersedes: `subgraph.ts` is no longer the only file with GraphQL (`etherfold.ts` has its own), "`PUBLIC_SUBGRAPH_URL` empty" is now "both empty", the `Unavailable` message names `PUBLIC_MELODY_INDEXER_URL`, and an operation no longer stops counting as pending when it is included: the indexer reads the chain once a minute, so a melody just minted is shown as minted and on its way until the index lists it, for about three minutes at most. One given away or burned within those minutes can be announced again in `Yours`, whose list is the owner's; it clears itself.
+Of the text above, this supersedes: `subgraph.ts` is no longer the only file with GraphQL (`etherfold.ts` has its own), "`PUBLIC_SUBGRAPH_URL` empty" is now "both empty", which is no longer the demo's case (`web/.env.demo` names its indexer), the `Unavailable` message names `PUBLIC_MELODY_INDEXER_URL`, and an operation no longer stops counting as pending when it is included: the indexer reads the chain once a minute, so a melody just minted is shown as minted and on its way until the index lists it, for about three minutes at most. One given away or burned within those minutes can be announced again in `Yours`, whose list is the owner's; it clears itself.
 
 ## Consequences
 
