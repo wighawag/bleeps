@@ -11,7 +11,7 @@ The list of melodies (`/melodies`, and the owner's in `/me`) comes from an index
 
 ## Which source an app uses
 
-`PUBLIC_MELODY_INDEXER_URL`, the server's GraphQL URL. Where it is empty, `PUBLIC_SUBGRAPH_URL`, the subgraph's. Where both are, melodies cannot be listed and the rest of the app works. They are read at build time. A build without MeloBleeps (mainnet) asks neither.
+`PUBLIC_MELODY_INDEXER_URL`, the server's GraphQL URL. Where it is empty, `PUBLIC_SUBGRAPH_URL`, the subgraph's. Where both are, melodies cannot be listed and the rest of the app works. They are read at build time; the demo's is in `web/.env.demo`. A build without MeloBleeps (mainnet) asks neither.
 
 ## On a dev chain
 
@@ -34,7 +34,7 @@ pnpm melody-indexer:build demo      # web/melody-indexer/.generated/demo/
    pnpm --filter ./web melody-indexer:compare https://etherfold.etherplay.io/bleeps-demo/graphql https://subgraphs.etherplay.io/sepolia/subgraphs/name/bleeps-sepolia
    ```
 
-3. **The site.** Vercel publishes both sites, `main` at bleeps.art and `demo` at demo.bleeps.art. Merge into `main`: bleeps.art is built again and behaves as before, having no melodies. Then, where the demo's build gets `PUBLIC_SUBGRAPH_URL` today, add `PUBLIC_MELODY_INDEXER_URL=https://etherfold.etherplay.io/bleeps-demo/graphql`, leave the other set, and bring `demo` to `main`. Without the variable the demo keeps asking the subgraph. Back: remove the variable and build the demo again.
+3. **The site.** Vercel publishes both sites, `main` at bleeps.art and `demo` at demo.bleeps.art. The variable is committed in `web/.env.demo`, which only a `demo` build reads, so nothing is set in Vercel (a value there would win); `PUBLIC_SUBGRAPH_URL`, which the demo's build gets from its host, stays. Merge into `main`: bleeps.art is built again and behaves as before, having no melodies. Then bring `demo` to `main`. Back: empty the variable in `web/.env.demo` and bring `demo` to that commit, and the list comes from the subgraph.
 4. **Another day, the subgraph removed**, once the list has been on the indexer for a while. In one change:
    - `subgraph/`, its line in `pnpm-workspace.yaml`, and the overrides graph-cli's dependencies needed there;
    - the root scripts `externals`, `externals:down` and `subgraph:*`, and `externals.sh down` in `stop`;
