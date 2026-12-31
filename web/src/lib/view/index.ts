@@ -1,6 +1,7 @@
 import {derived, type Readable} from 'svelte/store';
 import type {BleepsState, OnchainStateStore} from '#lib/onchain/state.js';
 import type {Schema} from '#lib/account/AccountData.js';
+import {operationsAsShown} from '#lib/account/not-found-yet.js';
 import type {FieldReadable} from 'synqable';
 import type {
 	IndexedMelody,
@@ -382,11 +383,13 @@ export function createViewState(params: {
 	operations: FieldReadable<Schema, 'operations'>;
 	/** Whether this deployment has a sale contract at all. */
 	saleDeployed: boolean;
+	/** How long an operation not found is still on its way (`notFoundYetMs`). */
+	notFoundYetMs: number;
 }): ViewStateStore {
-	const {onchainState, operations, saleDeployed} = params;
+	const {onchainState, operations, saleDeployed, notFoundYetMs} = params;
 
 	const store: Readable<ViewStateValue> = derived(
-		[onchainState, operations],
+		[onchainState, operationsAsShown(operations, notFoundYetMs)],
 		([$onchainState, $operations]): ViewStateValue => {
 			if ($onchainState.step === 'Unloaded') {
 				return {step: 'Unloaded'};

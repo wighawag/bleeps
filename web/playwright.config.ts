@@ -136,6 +136,11 @@ export default defineConfig({
 	// second full run per id would double the cost. The default run leaves that
 	// suite out.
 	//
+	// A run that sets E2E_AUTO_ACCOUNT (`pnpm test:e2e:auto-account`) is on a
+	// build whose players are given an account (PUBLIC_AUTO_ACCOUNT, read when the
+	// app is built), and runs ONLY the suite about that: every other one connects
+	// a wallet, which such a build does by itself.
+	//
 	// A run that sets E2E_REAL_WALLETS (`pnpm test:e2e:wallets`, the same
 	// script in its real-wallet mode) runs ONLY the real-wallet smoke tests
 	// (e2e/wallets/): MetaMask through dappwright, one worker, since some of
@@ -159,39 +164,51 @@ export default defineConfig({
 						use: {...devices['Desktop Chrome']},
 					},
 				]
-			: [
-					{
-						name: 'chromium',
-						use: {...devices['Desktop Chrome']},
-						testIgnore: [HEAVY_RENDER_SUITES, '**/dev-chain-id.e2e.ts'],
-					},
-					// THE EDITOR'S ON-CHAIN RENDERS RUN ALONE, after everything else. One
-					// render is tens of millions of gas of EVM work, and the hardhat node runs
-					// one call at a time: while it renders it answers nothing else, not even
-					// eth_chainId, for several seconds. Run beside the other suites, that made
-					// their wallet connects time out (@etherplay/connect gives a wallet 5 s).
-					// QA F24 removed that for the burner (@etherkit/burner-wallet 0.2.4
-					// answers eth_chainId from memory), but the e2e STALLING wallet still
-					// forwards it to the node, as a real extension does: with the renders
-					// alongside, account-panel and escape-hatch (both on the stalling wallet)
-					// failed on "Your wallet is not responding" (2026-11-28), so the renders
-					// still run alone. See docs/adr/0002-melobleeps-tokenuri-gas.md (F25).
-					{
-						name: 'chromium-heavy-renders',
-						use: {...devices['Desktop Chrome']},
-						testMatch: HEAVY_RENDER_SUITES,
-						dependencies: ['chromium'],
-					},
-					// Uncomment to add more browsers
-					// {
-					// 	name: 'firefox',
-					// 	use: {...devices['Desktop Firefox']},
-					// },
-					// {
-					// 	name: 'webkit',
-					// 	use: {...devices['Desktop Safari']},
-					// },
-				],
+			: env.E2E_AUTO_ACCOUNT
+				? [
+						{
+							name: 'auto-account',
+							testMatch: '**/auto-account.e2e.ts',
+							use: {...devices['Desktop Chrome']},
+						},
+					]
+				: [
+						{
+							name: 'chromium',
+							use: {...devices['Desktop Chrome']},
+							testIgnore: [
+								HEAVY_RENDER_SUITES,
+								'**/dev-chain-id.e2e.ts',
+								'**/auto-account.e2e.ts',
+							],
+						},
+						// THE EDITOR'S ON-CHAIN RENDERS RUN ALONE, after everything else. One
+						// render is tens of millions of gas of EVM work, and the hardhat node runs
+						// one call at a time: while it renders it answers nothing else, not even
+						// eth_chainId, for several seconds. Run beside the other suites, that made
+						// their wallet connects time out (@etherplay/connect gives a wallet 5 s).
+						// QA F24 removed that for the burner (@etherkit/burner-wallet 0.2.4
+						// answers eth_chainId from memory), but the e2e STALLING wallet still
+						// forwards it to the node, as a real extension does: with the renders
+						// alongside, account-panel and escape-hatch (both on the stalling wallet)
+						// failed on "Your wallet is not responding" (2026-11-28), so the renders
+						// still run alone. See docs/adr/0002-melobleeps-tokenuri-gas.md (F25).
+						{
+							name: 'chromium-heavy-renders',
+							use: {...devices['Desktop Chrome']},
+							testMatch: HEAVY_RENDER_SUITES,
+							dependencies: ['chromium'],
+						},
+						// Uncomment to add more browsers
+						// {
+						// 	name: 'firefox',
+						// 	use: {...devices['Desktop Firefox']},
+						// },
+						// {
+						// 	name: 'webkit',
+						// 	use: {...devices['Desktop Safari']},
+						// },
+					],
 
 	// Web server configuration
 	// NOTE: reuseExistingServer is false to ensure Playwright always starts a fresh

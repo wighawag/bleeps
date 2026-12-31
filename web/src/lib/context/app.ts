@@ -2,6 +2,7 @@ import {
 	createOnchainState,
 	type OnchainStateStore,
 } from '#lib/onchain/state.js';
+import {notFoundYetMs} from '#lib/account/not-found-yet.js';
 import {createViewState, type ViewStateStore} from '#lib/view/index.js';
 import {saleDeployment} from '#lib/sale/deployment.js';
 import type {Component} from 'svelte';
@@ -64,6 +65,7 @@ export function createAppContext(core: CoreServices): AppMembers {
 		// whether the app runs in mint or browse mode; the other half is whether
 		// anything is left to buy. See lib/sale/mode.ts.
 		saleDeployed: !!saleDeployment(deployments.get()),
+		notFoundYetMs: notFoundYetMs(deployments.get().chain),
 	});
 
 	// `config` is not returned: it is this half's own construction detail, and
