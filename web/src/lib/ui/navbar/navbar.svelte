@@ -21,6 +21,7 @@
 	import {NAV_LINKS} from '#lib/navigation.js';
 	import {navbarMenuPrompt} from './overlays';
 	import InstallApp from './InstallApp.svelte';
+	import {DeviceLinkRow} from '#lib/ui/device-link/index.js';
 
 	// Offered only when the app provides a faucet with an API or a link.
 	const hasFaucet = faucetConfigured(useFaucet());
@@ -560,6 +561,9 @@
 							</Collapsible.Content>
 						{/if}
 					</Collapsible.Root>
+
+					<!-- Continue on another device, for a player given their account -->
+					<DeviceLinkRow {menu} />
 
 					<Button
 						class="w-full"

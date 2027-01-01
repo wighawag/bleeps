@@ -21,7 +21,7 @@
 		"typescript": "^6"
 	},
 	"peerDependencies": {
-		"viem": "^2.55.10"
+		"viem": "^2.58.18"
 	},
 	"scripts": {
 		"prepare": "pnpm build",

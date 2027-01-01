@@ -127,6 +127,9 @@ web/src/lib/onchain/indexer
 web/test/lib/onchain/indexer.test.ts
 web/test/lib/indexer/indexed.test.ts
 web/e2e/tests/greeting-counts.e2e.ts
+# an index that stopped, and one whose node is a block behind: both fold the greetings too
+web/test/lib/indexer/stopped.test.ts
+web/e2e/tests/lagging-node.e2e.ts
 
 # ---------------------------------------------------------------------------
 # AND ONE THAT IS A GAP RATHER THAN A REPLACEMENT, said plainly because a list
