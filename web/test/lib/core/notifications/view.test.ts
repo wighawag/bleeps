@@ -80,6 +80,24 @@ describe('the update notice', () => {
 				registration,
 			}),
 		).toBe(true);
+		expect(
+			isUpdateAvailable({
+				notSupported: false,
+				registering: false,
+				updateAvailable: true,
+				updateNoticeHeld: true,
+				registration,
+			}),
+		).toBe(false);
+		expect(
+			isUpdateAvailable({
+				notSupported: false,
+				registering: false,
+				updateAvailable: true,
+				updateNoticeHeld: false,
+				registration,
+			}),
+		).toBe(true);
 	});
 
 	it('says what it is', () => {
