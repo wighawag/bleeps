@@ -121,6 +121,12 @@ export type ServiceWorkerState =
 	| {
 			registration?: ServiceWorkerRegistration;
 			updateAvailable: boolean;
+			/**
+			 * True while at least one caller holds the update notice back (e.g. a
+			 * game mid-run that loses state on reload). `updateAvailable` stays true
+			 * so the notice appears as soon as the last hold is released.
+			 */
+			updateNoticeHeld?: boolean;
 			notSupported: false;
 			registering: false;
 	  };
@@ -206,6 +212,51 @@ export function createServiceWorker(
 	// Track registered listeners for cleanup
 	let controllerChangeHandler: (() => void) | null = null;
 	let messageHandler: ((event: MessageEvent) => void) | null = null;
+	let updateNoticeHolds = 0;
+
+	function setUpdateNoticeHeld(held: boolean) {
+		store.update((state) => {
+			if (
+				!state ||
+				state.notSupported ||
+				state.registering ||
+				'skipped' in state ||
+				'error' in state
+			) {
+				return state;
+			}
+			if (!!state.updateNoticeHeld === held) {
+				return state;
+			}
+			return {
+				...state,
+				updateNoticeHeld: held,
+			};
+		});
+	}
+
+	/**
+	 * Hold the "new version available" notice back while the app is in a state
+	 * where reloading would lose unsaved progress (for example, mid-run in a
+	 * game). Returns a release callback; the notice shows again once every
+	 * active hold has been released. Safe to call before `register()` completes,
+	 * and idempotent to release.
+	 */
+	function holdUpdateNotice(): () => void {
+		let released = false;
+		updateNoticeHolds += 1;
+		if (updateNoticeHolds === 1) {
+			setUpdateNoticeHeld(true);
+		}
+		return () => {
+			if (released) return;
+			released = true;
+			updateNoticeHolds = Math.max(0, updateNoticeHolds - 1);
+			if (updateNoticeHolds === 0) {
+				setUpdateNoticeHeld(false);
+			}
+		};
+	}
 
 	function pingServideWorker(
 		state: 'installing' | 'waiting' | 'active' = 'active',
@@ -285,6 +336,7 @@ export function createServiceWorker(
 				store.set({
 					notSupported: false,
 					updateAvailable: false,
+					updateNoticeHeld: updateNoticeHolds > 0,
 					registration: $serviceWorker.registration,
 					registering: $serviceWorker.registering,
 				});
@@ -310,6 +362,7 @@ export function createServiceWorker(
 		store.set({
 			notSupported: false,
 			updateAvailable: false,
+			updateNoticeHeld: updateNoticeHolds > 0,
 			registration: $serviceWorker.registration,
 			registering: $serviceWorker.registering,
 		});
@@ -575,6 +628,7 @@ export function createServiceWorker(
 					store.set({
 						notSupported: false,
 						updateAvailable: false,
+						updateNoticeHeld: updateNoticeHolds > 0,
 						registration: registration,
 						registering: false,
 					});
@@ -585,6 +639,7 @@ export function createServiceWorker(
 						store.set({
 							notSupported: false,
 							updateAvailable: true,
+							updateNoticeHeld: updateNoticeHolds > 0,
 							registration: registration,
 							registering: false,
 						});
@@ -633,6 +688,9 @@ export function createServiceWorker(
 				return false;
 			}
 		},
+		get updateNoticeHeld(): boolean {
+			return updateNoticeHolds > 0;
+		},
 		/**
 		 * The latest click on one of this app's notifications (QA F19), the page
 		 * already moved to its URL: for an app that acts on the notification's
@@ -640,6 +698,7 @@ export function createServiceWorker(
 		 * too, its `data` the hand-off. See `./notification-click.ts`.
 		 */
 		notificationClicks: notificationClicks.clicks,
+		holdUpdateNotice,
 		register,
 		unregisterStale,
 		pingServideWorker,
