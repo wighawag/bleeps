@@ -213,6 +213,9 @@ export function createServiceWorker(
 	let controllerChangeHandler: (() => void) | null = null;
 	let messageHandler: ((event: MessageEvent) => void) | null = null;
 	let updateNoticeHolds = 0;
+	let reloadPending = false;
+	let acceptingUpdate = false;
+	let refreshing = false;
 
 	function setUpdateNoticeHeld(held: boolean) {
 		store.update((state) => {
@@ -324,11 +327,16 @@ export function createServiceWorker(
 
 			if (registration.waiting) {
 				logger.log(`was waiting, skipping...`);
+				acceptingUpdate = true;
 				registration.waiting.postMessage('skipWaiting');
-			} else {
-				logger.log(`was not waiting, should we reload?`);
-				logger.error(`not waiting..., todo reload?`);
-				// window.location.reload();
+			} else if (!refreshing) {
+				// Another tab already activated the waiting worker (or the worker
+				// activated before the user clicked Reload), so `controllerchange`
+				// already fired while we were holding the notice. Reload directly.
+				logger.log(`worker already active, reloading...`);
+				refreshing = true;
+				reloadPending = false;
+				window.location.reload();
 			}
 
 			if (!dev) {
@@ -359,6 +367,8 @@ export function createServiceWorker(
 			// nothing to dismiss, we never registered
 			return;
 		}
+		reloadPending = false;
+		acceptingUpdate = false;
 		store.set({
 			notSupported: false,
 			updateAvailable: false,
@@ -573,14 +583,39 @@ export function createServiceWorker(
 			// Distinguish them by whether the page was already controlled: only an
 			// already-controlled page can be taken over by an UPDATED worker.
 			let wasControlled = !!navigator.serviceWorker.controller;
-			let refreshing = false;
+			refreshing = false;
+			acceptingUpdate = false;
+			reloadPending = false;
 			controllerChangeHandler = () => {
-				if (!wasControlled) {
+				if (!wasControlled && !acceptingUpdate) {
 					// Initial claim on first install: do not reload.
 					wasControlled = true;
 					return;
 				}
 				if (refreshing) {
+					return;
+				}
+				if (updateNoticeHolds > 0 && !acceptingUpdate) {
+					// Another tab activated the new worker while this tab is in an
+					// unsaved state. Keep running and show the update notice as soon as
+					// the hold is released; clicking Reload will then reload directly.
+					reloadPending = true;
+					store.update((state) => {
+						if (
+							!state ||
+							state.notSupported ||
+							state.registering ||
+							'skipped' in state ||
+							'error' in state
+						) {
+							return state;
+						}
+						return {
+							...state,
+							updateAvailable: true,
+							updateNoticeHeld: true,
+						};
+					});
 					return;
 				}
 				refreshing = true;
@@ -627,7 +662,7 @@ export function createServiceWorker(
 
 					store.set({
 						notSupported: false,
-						updateAvailable: false,
+						updateAvailable: reloadPending,
 						updateNoticeHeld: updateNoticeHolds > 0,
 						registration: registration,
 						registering: false,
