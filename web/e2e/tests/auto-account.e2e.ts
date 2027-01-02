@@ -222,6 +222,10 @@ describe('an account given to the player', () => {
 		await player(third).toBe(theirs);
 		await third.goto(link);
 		await expect(third.getByTestId('device-link-asks')).toBeVisible();
+		// still, when the page is opened again before the answer: a new version
+		// offers to do just that
+		await third.reload();
+		await expect(third.getByTestId('device-link-asks')).toBeVisible();
 		expect(new URL(third.url()).hash).toBe('');
 		await third.getByRole('button', {name: 'Stay as I am'}).click();
 		await player(third).toBe(theirs);

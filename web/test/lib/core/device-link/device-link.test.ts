@@ -95,6 +95,7 @@ function page(options: {
 	return {
 		deviceLink,
 		localStorage,
+		sessionStorage,
 		reload,
 		forget,
 		disconnect,
@@ -203,6 +204,102 @@ describe('a private link opened', () => {
 		expect(p.localStorage.getItem(KEY)).toBe(THEIRS);
 		expect(JSON.parse(p.localStorage.getItem(OTHERS)!)).toEqual([MINE]);
 		expect(p.reload).toHaveBeenCalledTimes(1);
+	});
+
+	it('still asks when the page is opened again before the answer, and not after', async () => {
+		const ASKED = 'device-link:asked';
+		const has = {[KEY]: MINE};
+		const first = page({has, opened: hashOf(THEIRS), back: on(MINE)});
+		first.deviceLink.start();
+		const kept = first.sessionStorage.getItem(ASKED)!;
+
+		// the link is gone from the address bar
+		const again = () => page({has, session: {[ASKED]: kept}, back: on(MINE)});
+		const no = again();
+		no.deviceLink.start();
+		no.restored();
+		expect(get(no.deviceLink).asks).toBe('switch');
+		no.deviceLink.dismiss();
+		expect(no.sessionStorage.getItem(ASKED)).toBeNull();
+
+		const yes = again();
+		yes.deviceLink.start();
+		yes.restored();
+		await yes.deviceLink.accept();
+		expect(yes.localStorage.getItem(KEY)).toBe(THEIRS);
+		// nor is the key left behind, whatever the next page does
+		expect(yes.sessionStorage.getItem(ASKED)).toBeNull();
+
+		// said yes to in another tab: nothing is left to ask here
+		const after = page({
+			has: {[KEY]: THEIRS},
+			session: {[ASKED]: kept},
+			back: on(THEIRS),
+		});
+		after.deviceLink.start();
+		after.restored();
+		await settle();
+		expect(get(after.deviceLink).asks).toBeUndefined();
+		expect(after.sessionStorage.getItem(ASKED)).toBeNull();
+
+		// another link takes its place, a broken one too
+		for (const opened of [hashOf(THEIRS).slice(0, -1), hashOf(MINE)]) {
+			const next = page({
+				has,
+				opened,
+				session: {[ASKED]: kept},
+				back: on(MINE),
+			});
+			next.deviceLink.start();
+			next.restored();
+			await settle();
+			expect(get(next.deviceLink).asks).not.toBe('switch');
+			expect(next.sessionStorage.getItem(ASKED)).toBeNull();
+		}
+	});
+
+	it('still asks a player with a wallet when the page is opened again, who can still say no', async () => {
+		const first = page({
+			opened: hashOf(THEIRS),
+			back: on(WALLETS, 'MetaMask'),
+		});
+		first.deviceLink.start();
+		first.restored();
+		await settle();
+		const session = {
+			'device-link:asked': first.sessionStorage.getItem('device-link:asked')!,
+			'device-link:taken-in': first.sessionStorage.getItem(
+				'device-link:taken-in',
+			)!,
+		};
+		const again = page({
+			has: {[KEY]: first.localStorage.getItem(KEY)!},
+			session,
+			back: on(WALLETS, 'MetaMask'),
+		});
+		again.deviceLink.start();
+		again.restored();
+		await settle();
+		expect(get(again.deviceLink).asks).toBe('switch');
+		again.deviceLink.dismiss();
+		// they are not the player of this browser, as without the reload
+		expect(again.localStorage.getItem(KEY)).toBeNull();
+		expect(again.forget).toHaveBeenCalled();
+		expect(again.sessionStorage.getItem('device-link:taken-in')).toBeNull();
+
+		// their wallet was not to be remembered: nobody is here, as for a new link
+		const alone = page({
+			has: {[KEY]: first.localStorage.getItem(KEY)!},
+			session,
+		});
+		alone.deviceLink.start();
+		// a second reload meanwhile would still find it
+		expect(alone.sessionStorage.getItem('device-link:asked')).toBe(THEIRS);
+		alone.restored();
+		await settle();
+		expect(get(alone.deviceLink).asks).toBeUndefined();
+		expect(alone.who()).toBe(playerAddress(THEIRS));
+		expect(alone.sessionStorage.getItem('device-link:asked')).toBeNull();
 	});
 
 	it('where somebody plays with a wallet of their own, asks too', async () => {

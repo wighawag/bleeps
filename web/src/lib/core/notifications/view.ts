@@ -94,7 +94,10 @@ export function notificationActions(
 	return [{label: 'dismiss', onClick: dismiss, primary: true}];
 }
 
-/** Whether a registered worker has an update waiting to be reloaded into. */
+/**
+ * Whether the update notice should be shown: a registered worker has an update
+ * waiting and no caller is holding the notice back.
+ */
 export function isUpdateAvailable(state: ServiceWorkerState): boolean {
 	return !!(
 		state &&
@@ -102,6 +105,7 @@ export function isUpdateAvailable(state: ServiceWorkerState): boolean {
 		!state.registering &&
 		'updateAvailable' in state &&
 		state.updateAvailable &&
+		!('updateNoticeHeld' in state && state.updateNoticeHeld) &&
 		state.registration
 	);
 }

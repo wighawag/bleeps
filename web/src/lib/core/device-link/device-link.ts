@@ -16,6 +16,15 @@ import {playerAddress, privateLink, readPrivateLink} from './private-link.js';
 export const OTHER_PLAYERS = 'other-players';
 /** Set for the page that opens after a switch: its player is brought in. */
 const SWITCHED = 'device-link:switched';
+/**
+ * The player of a link that is still asked about, in this tab: the link is out of
+ * the address bar, so a page opened again before the answer (the notice of a new
+ * version offers just that, over the question) would forget it, and leave them as
+ * somebody else without a word.
+ */
+const ASKED = 'device-link:asked';
+/** Beside it: that player was the browser's already, for want of one (`takenIn`). */
+const TAKEN_IN = 'device-link:taken-in';
 /** What is not yet synced is waited for this long before a switch. */
 const LAST_WORDS_MS = 3_000;
 
@@ -216,6 +225,13 @@ export function createDeviceLink(params: {
 		takenIn = false;
 		failed.set(false);
 		brought = arrival?.kind === 'other' ? arrival.phrase : undefined;
+		try {
+			sessionStorage.removeItem(TAKEN_IN);
+			if (brought) sessionStorage.setItem(ASKED, brought);
+			else sessionStorage.removeItem(ASKED);
+		} catch (error) {
+			console.warn('the question would not outlive a reload', error);
+		}
 		if (arrival?.kind === 'other') asks.set('switch');
 		else if (arrival?.kind === 'broken') asks.set('broken');
 		else asks.set(undefined);
@@ -225,6 +241,11 @@ export function createDeviceLink(params: {
 	function askInstead(phrase: string) {
 		ask({kind: 'other', phrase});
 		takenIn = true;
+		try {
+			sessionStorage.setItem(TAKEN_IN, '1');
+		} catch (error) {
+			console.warn('the question would not outlive a reload', error);
+		}
 	}
 
 	/** The link of the player this browser has, who may not be who is connected. */
@@ -270,6 +291,8 @@ export function createDeviceLink(params: {
 			// written first: when the browser refuses it, nothing has changed
 			switchPlayer(localStorage, othersKey, phrase, walletStorage);
 			sessionStorage.setItem(SWITCHED, '1');
+			sessionStorage.removeItem(ASKED);
+			sessionStorage.removeItem(TAKEN_IN);
 		} catch (error) {
 			console.error('the player was not changed', error);
 			switching.set(false);
@@ -332,22 +355,42 @@ export function createDeviceLink(params: {
 		},
 		dismiss: refuse,
 		start() {
-			const {arrived} = params;
+			// what a page opened again before the answer still has to ask
+			const left = params.arrived
+				? undefined
+				: (sessionStorage.getItem(ASKED) ?? undefined);
+			const leftTakenIn = sessionStorage.getItem(TAKEN_IN) !== null;
+			const isHere =
+				left !== undefined &&
+				left === currentPhrase(localStorage, walletStorage);
+			const arrived: ReturnType<typeof takeArrival> =
+				params.arrived ??
+				(left && !isHere ? {kind: 'other', phrase: left} : undefined);
 			let stopped = false;
-			// asked from here, not at construction: the server knows of no link
-			ask(arrived);
+			// asked from here, not at construction: the server knows of no link (one
+			// left waits for who is here, and is not forgotten meanwhile)
+			if (!isHere) ask(arrived);
 			const switched = sessionStorage.getItem(SWITCHED) !== null;
 			sessionStorage.removeItem(SWITCHED);
 			void restored().then(($connection) => {
 				if (stopped) return;
 				const phrase = currentPhrase(localStorage, walletStorage);
+				// one opened meanwhile has taken its place
+				const leftHere = isHere && sessionStorage.getItem(ASKED) === left;
+				if (leftHere) ask(undefined);
 				if (params.byRequest && arrived?.kind === 'same') resume(arrived);
 				else if (isTheirOwn($connection)) {
 					// somebody plays here after all, with a wallet
 					if (arrived?.kind === 'new') askInstead(arrived.phrase);
+					// asked of them already; else they said yes, and it is no question
+					else if (left && leftHere && !switched) {
+						if (leftTakenIn) askInstead(left);
+						else ask({kind: 'other', phrase: left});
+					}
 				} else if (
 					arrived?.kind === 'new' ||
 					switched ||
+					leftHere ||
 					// a player whose place another tab gave away
 					(phrase && isAnother($connection, phrase))
 				)
